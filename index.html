@@ -1,0 +1,3405 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bàn soạn kịch bản video</title>
+  <meta name="description" content="Công cụ lập kịch bản video dọc 9:16 (clip 8 giây Google Flow), bảng nhất quán hình ảnh, kiểm duyệt trước khi xuất và quản lý bảng giá cho quán Bánh Giò Bà Thủy và các khách hàng khác." />
+  <meta property="og:title" content="Bàn soạn kịch bản video" />
+  <meta property="og:description" content="Công cụ lập kịch bản video dọc 9:16 (clip 8 giây Google Flow), bảng nhất quán hình ảnh, kiểm duyệt trước khi xuất và quản lý bảng giá." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <style>
+    :root {
+      --bg: #f6f7f8;
+      --surface: #ffffff;
+      --surface-subtle: #f1f3f5;
+      --surface-hover: #eaedf0;
+      --border: #dde2e7;
+      --border-strong: #c5ccd4;
+      --ink: #111827;
+      --ink-secondary: #434d5b;
+      --ink-muted: #667282;
+      --accent: #166534;
+      --accent-hover: #14532d;
+      --accent-soft: #edf7f0;
+      --accent-border: #b8dfc4;
+      --pass: #15803d;
+      --pass-bg: #eefaf2;
+      --pass-border: #b7e4c7;
+      --fail: #b91c1c;
+      --fail-bg: #fef2f2;
+      --fail-border: #fecaca;
+      --warn: #a16207;
+      --warn-bg: #fefce8;
+      --warn-border: #fde68a;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Be Vietnam Pro', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+      --topbar-h: 56px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* Typography & Tabular Numerals */
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    .mono, .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Bar Contract: 1 row, 3 zones */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .topnav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .topnav button {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .topnav button:hover {
+      color: var(--ink);
+    }
+
+    .topnav button[aria-current="page"] {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .topbar-cta {
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #dff2e5;
+    }
+
+    .btn-danger {
+      color: var(--fail);
+      border-color: var(--fail-border);
+      background: var(--surface);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--fail-bg);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-icon {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 6px 9px;
+      font-size: 12.5px;
+    }
+
+    /* Main Workspace Layout */
+    .workspace-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    /* Project Bar */
+    .project-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .project-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .project-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .project-select-wrap label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .meta-sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+
+    .status-inline {
+      font-weight: 700;
+    }
+
+    .status-inline.is-pass {
+      color: var(--pass);
+    }
+
+    .status-inline.is-fail {
+      color: var(--fail);
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 2-Column Studio Grid */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 408px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Planning Rail */
+    .rail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      position: sticky;
+      top: calc(var(--topbar-h) + 16px);
+      max-height: calc(100vh - var(--topbar-h) - 32px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .rail-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px;
+      gap: 4px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .rail-tab {
+      min-height: 36px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .rail-tab:hover {
+      color: var(--ink);
+    }
+
+    .rail-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+    }
+
+    .rail-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .rail-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .rail-section-head h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hint-text {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+
+    .field label, .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .label-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .label-meta.is-over {
+      color: var(--fail);
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    select {
+      min-height: 38px;
+      cursor: pointer;
+    }
+
+    input[type="text"], input[type="number"] {
+      min-height: 38px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 56px;
+    }
+
+    input:hover, select:hover, textarea:hover {
+      border-color: var(--border-strong);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.12);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .segmented button {
+      min-height: 34px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+    }
+
+    .segmented.tone-group {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .rail-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .inline-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .inline-link-btn:hover {
+      color: var(--accent-hover);
+    }
+
+    /* Continuity List */
+    .continuity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .continuity-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+
+    .continuity-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .check-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .check-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .continuity-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .continuity-row {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      gap: 8px;
+    }
+
+    .continuity-item textarea {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      min-height: 62px;
+      background: var(--surface);
+    }
+
+    /* Settings Price List */
+    .price-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    /* Main Column (Storyboard + QA & Export) */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .panel-title-group h1,
+    .panel-title-group h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    .panel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Visual 8s Clip Timeline Bar */
+    .timeline-box {
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .timeline-track {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      min-height: 44px;
+    }
+
+    .timeline-seg {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--ink);
+      min-width: 56px;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .timeline-seg:hover {
+      background: #dff2e5;
+    }
+
+    .timeline-seg.is-trimmed {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .timeline-seg.is-invalid {
+      border-color: var(--fail-border);
+      background: var(--fail-bg);
+    }
+
+    .timeline-seg-top {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeline-seg-sub {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Scene List — clean hairline separation, no cards-within-cards */
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene-item {
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: calc(var(--topbar-h) + 16px);
+    }
+
+    .scene-item:first-child {
+      padding-top: 4px;
+      border-top: none;
+    }
+
+    .scene-item.is-highlighted {
+      background: #fefce8;
+      margin: 0 -16px;
+      padding: 20px 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .scene-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .scene-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .scene-num {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .scene-trim-text {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .scene-trim-text.has-trim {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .scene-trim-text.is-over {
+      color: var(--fail);
+      font-weight: 700;
+    }
+
+    .scene-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scene-grid-top {
+      display: grid;
+      grid-template-columns: 96px 148px 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .scene-grid-mid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .prompt-box textarea {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      background: var(--bg);
+      min-height: 102px;
+    }
+
+    .prompt-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .start-frame-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .empty-state p {
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* QA & Export Section */
+    .qa-verdict {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .qa-verdict.is-pass {
+      background: var(--pass-bg);
+      border-color: var(--pass-border);
+    }
+
+    .qa-verdict.is-fail {
+      background: var(--fail-bg);
+      border-color: var(--fail-border);
+    }
+
+    .qa-verdict-label {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .qa-verdict.is-pass .qa-verdict-label {
+      color: var(--pass);
+    }
+
+    .qa-verdict.is-fail .qa-verdict-label {
+      color: var(--fail);
+    }
+
+    .qa-verdict-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .qa-list {
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .qa-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+      font-size: 13.5px;
+    }
+
+    .qa-state {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .qa-state.is-pass {
+      color: var(--pass);
+    }
+
+    .qa-state.is-fail {
+      color: var(--fail);
+    }
+
+    .qa-rule-title {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .qa-reasons {
+      margin: 5px 0 0;
+      padding-left: 16px;
+      color: var(--fail);
+      font-size: 13px;
+    }
+
+    .qa-reasons li {
+      margin-bottom: 3px;
+    }
+
+    .qa-jump {
+      background: none;
+      border: none;
+      padding: 0;
+      margin-left: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* One-line Report Box */
+    .report-box {
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .report-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .report-box-head span {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .report-line {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+      line-height: 1.5;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Inline Confirm Box */
+    .inline-confirm {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--fail-bg);
+      border: 1px solid var(--fail-border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--fail);
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      max-width: min(380px, calc(100vw - 32px));
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Hidden file input */
+    #import-json-input {
+      display: none;
+    }
+
+    /* Mobile quick jump strip (non-sticky, hidden on desktop) */
+    .mobile-jump-bar {
+      display: none;
+    }
+
+    /* Mobile & Tablet Responsive Rules */
+    @media (max-width: 1080px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .rail {
+        position: static;
+        max-height: none;
+      }
+
+      .scene-grid-top {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --topbar-h: 52px;
+      }
+
+      .topbar-inner {
+        padding: 0 14px;
+        gap: 12px;
+      }
+
+      .brand {
+        font-size: 15.5px;
+      }
+
+      .topnav {
+        display: none;
+      }
+
+      .topbar-cta .btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      .mobile-jump-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .project-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+
+      .project-select-wrap {
+        width: 100%;
+      }
+
+      .project-select-wrap select {
+        flex: 1;
+        min-width: 0 !important;
+        max-width: none !important;
+      }
+
+      .workspace-shell {
+        padding: 14px 12px 48px;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .rail-body {
+        padding: 16px;
+      }
+
+      .field-row,
+      .scene-grid-top,
+      .scene-grid-mid,
+      .start-frame-row,
+      .continuity-row {
+        grid-template-columns: 1fr;
+      }
+
+      .price-row {
+        grid-template-columns: 1fr 1fr auto;
+      }
+
+      .btn {
+        min-height: 44px;
+      }
+
+      .btn-sm, .btn-icon {
+        min-height: 40px;
+      }
+
+      .qa-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .timeline-track {
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .timeline-seg {
+        min-width: 74px;
+        flex-shrink: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">Bàn soạn kịch bản video</a>
+      <nav class="topnav" aria-label="Điều hướng chính">
+        <button type="button" data-nav="brief" aria-current="page">Brief</button>
+        <button type="button" data-nav="scenes">Phân cảnh</button>
+        <button type="button" data-nav="continuity">Nhất quán</button>
+        <button type="button" data-nav="qa">Kiểm duyệt</button>
+        <button type="button" data-nav="settings">Cài đặt</button>
+      </nav>
+      <div class="topbar-cta">
+        <button type="button" id="topbar-download-btn" class="btn btn-primary btn-sm">Tải .txt</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="workspace-shell">
+    <!-- Project & Data Management Bar -->
+    <section class="project-bar" aria-label="Quản lý dự án kịch bản">
+      <div class="project-left">
+        <div class="project-select-wrap">
+          <label for="project-select">Kịch bản</label>
+          <select id="project-select" aria-label="Chọn kịch bản đang làm việc" style="width:auto;min-width:210px;max-width:280px;"></select>
+        </div>
+        <div class="meta-strip" id="project-meta-strip"></div>
+      </div>
+      <div class="project-actions">
+        <button type="button" id="new-project-btn" class="btn btn-sm">+ Kịch bản mới</button>
+        <button type="button" id="duplicate-project-btn" class="btn btn-sm">Nhân bản</button>
+        <button type="button" id="export-json-btn" class="btn btn-sm">Xuất JSON</button>
+        <button type="button" id="import-json-btn" class="btn btn-sm">Nhập JSON</button>
+        <input type="file" id="import-json-input" accept=".json,application/json" />
+      </div>
+    </section>
+
+    <nav class="mobile-jump-bar" aria-label="Chuyển nhanh khu vực trên di động">
+      <button type="button" class="btn btn-soft btn-sm" data-mobile-jump="section-scenes">Đi tới Phân cảnh</button>
+      <button type="button" class="btn btn-sm" data-mobile-jump="section-qa">Đi tới Kiểm duyệt &amp; Xuất</button>
+    </nav>
+
+    <div class="studio-grid">
+      <!-- Left Rail: Brief / Continuity / Settings -->
+      <aside class="rail" id="planning-rail" aria-label="Thiết lập kịch bản">
+        <div class="rail-tabs" role="tablist" aria-label="Các mục thiết lập">
+          <button type="button" role="tab" id="tab-brief" aria-selected="true" aria-controls="panel-brief" class="rail-tab" data-rail-tab="brief">Brief</button>
+          <button type="button" role="tab" id="tab-continuity" aria-selected="false" aria-controls="panel-continuity" class="rail-tab" data-rail-tab="continuity">Nhất quán</button>
+          <button type="button" role="tab" id="tab-settings" aria-selected="false" aria-controls="panel-settings" class="rail-tab" data-rail-tab="settings">Cài đặt</button>
+        </div>
+
+        <!-- Tab 1: Brief Form -->
+        <div id="panel-brief" class="rail-body" role="tabpanel" aria-labelledby="tab-brief">
+          <div class="rail-section-head">
+            <h2>1. Brief kịch bản</h2>
+            <span class="hint-text">Flow Omni · 8s · 9:16</span>
+          </div>
+
+          <div class="field">
+            <label for="brief-title">Tên kịch bản</label>
+            <input type="text" id="brief-title" placeholder="Ví dụ: Bánh giò nóng buổi sáng" />
+          </div>
+
+          <div class="field">
+            <label for="brief-product">Sản phẩm / Chủ đề</label>
+            <input type="text" id="brief-product" placeholder="Ví dụ: Bánh giò nóng kèm giò lụa & dưa góp" />
+          </div>
+
+          <div class="field">
+            <label for="brief-audience">Khách hàng mục tiêu</label>
+            <input type="text" id="brief-audience" placeholder="Ví dụ: Nhân viên văn phòng, gia đình tìm bữa sáng nóng" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">Tổng thời lượng</span>
+            <div class="segmented" role="group" aria-label="Chọn tổng thời lượng video" id="length-group">
+              <button type="button" data-length="15" aria-pressed="false" class="tabular">15s</button>
+              <button type="button" data-length="30" aria-pressed="true" class="tabular">30s</button>
+              <button type="button" data-length="45" aria-pressed="false" class="tabular">45s</button>
+              <button type="button" data-length="60" aria-pressed="false" class="tabular">60s</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Giọng điệu</span>
+            <div class="segmented tone-group" role="group" aria-label="Chọn giọng điệu kịch bản" id="tone-group">
+              <button type="button" data-tone="ấm cúng" aria-pressed="true">Ấm cúng</button>
+              <button type="button" data-tone="vui" aria-pressed="false">Vui</button>
+              <button type="button" data-tone="sang trọng" aria-pressed="false">Sang trọng</button>
+              <button type="button" data-tone="nhanh gọn" aria-pressed="false">Nhanh gọn</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="brief-cta">
+              <span>Lời kêu gọi hành động (CTA)</span>
+              <span class="label-meta">Không ghi SĐT/địa chỉ</span>
+            </label>
+            <input type="text" id="brief-cta" placeholder="Ví dụ: Sáng mai ghé quán thưởng thức bánh giò nóng nhé!" />
+          </div>
+
+          <div class="field">
+            <label for="brief-must-include">
+              <span>Thông tin bắt buộc</span>
+              <button type="button" id="insert-price-facts-btn" class="inline-link-btn">Chèn bảng giá</button>
+            </label>
+            <textarea id="brief-must-include" rows="2" placeholder="Ví dụ: bánh giò 17.000đ/cái, giò lụa 6.000đ/phần, dưa góp tặng kèm"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="brief-must-avoid">
+              <span>Điều cần tránh</span>
+              <span class="label-meta">Mỗi ý 1 dòng hoặc dấu phẩy</span>
+            </label>
+            <textarea id="brief-must-avoid" rows="2" placeholder="Ví dụ: bánh bị nhão, ít nhân, chờ lâu, đồ công nghiệp"></textarea>
+          </div>
+
+          <div class="rail-actions">
+            <button type="button" id="auto-split-btn" class="btn btn-primary">Chia cảnh tự động (tối đa 8s/cảnh)</button>
+            <span class="hint-text">Tự động tạo dàn cảnh theo thời lượng, giọng điệu, bảng giá và chép nguyên văn bảng nhất quán vào từng prompt Flow.</span>
+          </div>
+        </div>
+
+        <!-- Tab 2: Continuity Sheet -->
+        <div id="panel-continuity" class="rail-body" role="tabpanel" aria-labelledby="tab-continuity" hidden>
+          <div class="rail-section-head">
+            <h2>2. Bảng nhất quán</h2>
+            <button type="button" id="add-continuity-btn" class="btn btn-soft btn-sm">+ Thêm mục</button>
+          </div>
+          <p class="hint-text">Mô tả tiếng Anh cố định cho nhân vật, món ăn, đạo cụ hoặc bối cảnh. Mọi mục đang bật sẽ được lặp nguyên văn trong từng prompt Google Flow.</p>
+
+          <div id="continuity-list" class="continuity-list"></div>
+
+          <div class="rail-actions">
+            <button type="button" id="sync-continuity-btn" class="btn btn-primary">Đồng bộ nguyên văn vào mọi cảnh</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Settings -->
+        <div id="panel-settings" class="rail-body" role="tabpanel" aria-labelledby="tab-settings" hidden>
+          <div class="rail-section-head">
+            <h2>3. Cài đặt quán &amp; bảng giá</h2>
+          </div>
+          <p class="hint-text">Thay đổi tên quán và bảng giá tại đây. Mục kiểm duyệt trước khi xuất sẽ đối chiếu trực tiếp với bảng giá này.</p>
+
+          <div class="field" style="margin-top:14px;">
+            <label for="settings-shop-name">Tên quán / Khách hàng</label>
+            <input type="text" id="settings-shop-name" placeholder="Ví dụ: Bánh Giò Bà Thủy" />
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>Bảng giá áp dụng</span>
+              <button type="button" id="add-price-item-btn" class="inline-link-btn">+ Thêm món</button>
+            </div>
+            <div id="settings-price-list" class="price-list"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <span class="field-label">Chuyển nhanh hồ sơ khách hàng</span>
+            <p class="hint-text">Dùng khi soạn kịch bản cho quán nhà hoặc khách hàng khác.</p>
+            <div class="preset-row">
+              <button type="button" id="preset-banhgio-btn" class="btn btn-sm">Bánh Giò Bà Thủy</button>
+              <button type="button" id="preset-other-client-btn" class="btn btn-sm">Khách hàng khác (Cà phê)</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <span class="field-label">Quản lý dữ liệu cục bộ</span>
+            <div class="preset-row">
+              <button type="button" id="delete-project-btn" class="btn btn-danger btn-sm">Xóa kịch bản hiện tại</button>
+              <button type="button" id="reset-demo-btn" class="btn btn-sm">Khôi phục mẫu gốc</button>
+            </div>
+            <div id="settings-confirm-slot"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Workspace: Storyboard + QA & Export -->
+      <div class="main-col">
+        <!-- Storyboard Panel -->
+        <section class="panel" id="section-scenes" aria-labelledby="storyboard-heading">
+          <div class="panel-head">
+            <div class="panel-title-group">
+              <h1 id="storyboard-heading">Bảng phân cảnh Google Flow</h1>
+              <span class="hint-text" id="storyboard-subtitle">Mỗi clip Flow dài 8 giây (9:16). Chỉnh sửa trực tiếp, đổi thứ tự hoặc cắt độ dài từng cảnh.</span>
+            </div>
+            <div class="panel-controls">
+              <button type="button" id="add-scene-btn" class="btn btn-soft btn-sm">+ Thêm cảnh</button>
+              <button type="button" id="sync-all-prompts-btn" class="btn btn-sm">Chuẩn hóa prompt</button>
+            </div>
+          </div>
+
+          <!-- 8s Clip Timeline Strip -->
+          <div class="timeline-box" aria-label="Thanh thời lượng và điểm cắt clip 8 giây">
+            <div class="timeline-meta">
+              <strong class="tabular" id="timeline-summary">Tổng: 30s / 30s (4 clip Flow 8s)</strong>
+              <span class="hint-text" id="timeline-trim-summary"></span>
+            </div>
+            <div class="timeline-track" id="timeline-track"></div>
+          </div>
+
+          <div id="scene-list" class="scene-list"></div>
+        </section>
+
+        <!-- QA & Export Panel -->
+        <section class="panel" id="section-qa" aria-labelledby="qa-heading">
+          <div class="panel-head">
+            <div class="panel-title-group">
+              <h2 id="qa-heading">Kiểm duyệt trước khi xuất &amp; Xuất kịch bản</h2>
+              <span class="hint-text">Tự động kiểm tra thời lượng, giới hạn 12 từ chữ trên hình, bảng giá, SĐT/địa chỉ, điều cần tránh và chuẩn prompt Flow.</span>
+            </div>
+          </div>
+
+          <div id="qa-verdict-banner" class="qa-verdict is-pass" role="status" aria-live="polite"></div>
+
+          <ul id="qa-checklist" class="qa-list" aria-label="Danh sách tiêu chí kiểm duyệt"></ul>
+
+          <!-- One-line report -->
+          <div class="report-box">
+            <div class="report-box-head">
+              <span>Báo cáo 1 dòng</span>
+              <button type="button" id="copy-report-btn" class="btn btn-sm">Chép báo cáo 1 dòng</button>
+            </div>
+            <div id="one-line-report" class="report-line" data-testid="one-line-report"></div>
+          </div>
+
+          <!-- Export buttons -->
+          <div class="export-actions">
+            <button type="button" id="copy-all-prompts-btn" class="btn btn-primary">Chép tất cả prompt Flow</button>
+            <button type="button" id="copy-shotlist-btn" class="btn">Chép bảng phân cảnh (plain text)</button>
+            <button type="button" id="download-txt-btn" class="btn">Tải file .txt</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/* === PURE_ENGINE_START === */
+(function (root) {
+  'use strict';
+
+  var FLOW_SUFFIX = 'vertical 9:16, photorealistic, no text in the image';
+  var MAX_CLIP_SECONDS = 8;
+  var MAX_CAPTION_WORDS = 12;
+  var STORAGE_KEY = 'ban_soan_kich_ban_video_v1';
+
+  var SHOT_TYPES = [
+    { vi: 'Đặc tả (Extreme close-up)', en: 'Extreme close-up macro shot' },
+    { vi: 'Cận cảnh (Close-up)', en: 'Tight close-up shot' },
+    { vi: 'Trung cảnh (Medium shot)', en: 'Medium shot at eye level' },
+    { vi: 'Góc trên xuống (Top-down)', en: 'Overhead top-down flat-lay shot' },
+    { vi: 'Toàn cảnh (Wide shot)', en: 'Establishing medium-wide shot' }
+  ];
+
+  var CAMERA_MOVES = [
+    { vi: 'Đẩy máy chậm (Slow push-in)', en: 'slow smooth push-in camera movement' },
+    { vi: 'Lia ngang chậm (Slow pan)', en: 'gentle horizontal slow pan' },
+    { vi: 'Nghiêng xuống (Tilt down)', en: 'smooth slow tilt-down reveal' },
+    { vi: 'Cố định (Static tripod)', en: 'locked-off steady static camera' },
+    { vi: 'Cầm tay nhẹ (Gentle handheld)', en: 'natural gentle handheld camera drift' },
+    { vi: 'Quay vòng nhẹ (Subtle orbit)', en: 'subtle arc orbit camera move' }
+  ];
+
+  var TONE_PROFILES = {
+    'ấm cúng': {
+      lightingEn: 'warm golden morning sunlight, soft natural shadows, inviting family-kitchen documentary tone, shallow depth of field',
+      hookCaption: 'Sáng sớm mở xửng bánh giò nóng',
+      hookVo: 'Sáng sớm trời se lạnh, còn gì ấm bụng bằng chiếc bánh giò vừa ra xửng.',
+      detailCaption: 'Lớp bột mềm mịn, nhân thịt thơm lừng',
+      detailVo: 'Mở lớp lá chuối xanh, khói thơm bốc lên nghi ngút, nhân thịt mộc nhĩ đầy đặn.',
+      comboCaption: 'Ăn kèm giò lụa và dưa góp giòn',
+      comboVo: 'Cắt thêm miếng giò lụa dai thơm, gắp miếng dưa góp chua ngọt giòn tan.',
+      tasteCaption: 'Ấm lòng bữa sáng chuẩn vị nhà làm',
+      tasteVo: 'Mỗi chiếc bánh đều gói kỹ từ sáng sớm để giữ trọn vị truyền thống.',
+      ctaFallback: 'Sáng mai ghé quán làm ngay bữa sáng ấm nóng nhé.'
+    },
+    'vui': {
+      lightingEn: 'bright cheerful natural daylight, crisp vibrant organic colors, lively energetic street-food commercial look',
+      hookCaption: 'Đói bụng sáng nay ăn gì cho đã?',
+      hookVo: 'Sáng vội mà vẫn muốn ăn ngon no lâu? Nhìn xửng bánh giò nóng này là mê ngay!',
+      detailCaption: 'Tách lá chuối, nhân đầy ú ụ luôn',
+      detailVo: 'Bánh mềm mướt không ngán, xắn một muỗng là thấy ngay thịt băm mộc nhĩ trứng cút.',
+      comboCaption: 'Thêm giò lụa kèm dưa góp siêu hợp',
+      comboVo: 'Chấm nhẹ tương ớt, ăn cùng giò lụa và dưa góp giòn sần sật là hết sẩy.',
+      tasteCaption: 'Ngon gọn nhẹ, nạp năng lượng cả sáng',
+      tasteVo: 'Vừa thổi vừa ăn, đảm bảo tỉnh táo vui vẻ làm việc suốt cả buổi.',
+      ctaFallback: 'Rủ đồng nghiệp ghé quán làm ngay phần bánh giò nóng hổi nhé!'
+    },
+    'sang trọng': {
+      lightingEn: 'refined editorial directional window light, rich organic textures, calm understated luxury food cinematography, shallow focus',
+      hookCaption: 'Tinh hoa bữa sáng trong lớp lá chuối',
+      hookVo: 'Giữa nhịp sống vội vã, một chiếc bánh giò thủ công nóng hổi vẫn mang sức hút riêng.',
+      detailCaption: 'Bột gạo mịn mượt, nhân đầy tinh tế',
+      detailVo: 'Hương lá chuối hòa quyện lớp bột trong mềm và phần nhân được nêm nếm tỉ mỉ.',
+      comboCaption: 'Hài hòa giò lụa thơm và dưa góp',
+      comboVo: 'Kết hợp lát giò lụa mịn ngọt cùng chút dưa góp thanh mát cân bằng vị giác.',
+      tasteCaption: 'Trọn vẹn hương vị truyền thống chỉn chu',
+      tasteVo: 'Mỗi chi tiết từ hơi nóng đến món ăn kèm đều được chuẩn bị cẩn thận.',
+      ctaFallback: 'Mời bạn ghé thưởng thức hương vị bánh giò thủ công sáng mai.'
+    },
+    'nhanh gọn': {
+      lightingEn: 'clean crisp natural daylight, sharp focus, fast-paced modern vertical promo look with clear visual framing',
+      hookCaption: 'Bữa sáng nóng hổi chỉ mất một phút',
+      hookVo: 'Bận rộn buổi sáng vẫn ăn ngon: bánh giò nóng sẵn sàng ngay khi bạn ghé.',
+      detailCaption: 'Bánh mềm nóng, nhân đầy no tới trưa',
+      detailVo: 'Mở lá ăn ngay, vỏ bột mịn dẻo, nhân thịt đậm đà không cần chờ đợi.',
+      comboCaption: 'Đủ giò lụa và dưa góp đi kèm',
+      comboVo: 'Thêm giò lụa cắt sẵn và dưa góp giòn thanh, gọn gàng mang đi hay ăn tại chỗ.',
+      tasteCaption: 'Nhanh, no, chuẩn giá rõ ràng',
+      tasteVo: 'Bữa sáng gọn lẹ, ngon miệng và minh bạch giá ngay từ đầu.',
+      ctaFallback: 'Ghé lấy ngay phần bánh giò nóng trước giờ đi làm nhé!'
+    }
+  };
+
+  function uid(prefix) {
+    return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function getDefaultSettings() {
+    return {
+      shopName: 'Bánh Giò Bà Thủy',
+      priceList: [
+        { id: 'p_banhgio', item: 'Bánh giò', priceText: '17.000đ/cái' },
+        { id: 'p_giolua', item: 'Giò lụa', priceText: '6.000đ/phần' },
+        { id: 'p_duagop', item: 'Dưa góp', priceText: 'tặng kèm' }
+      ]
+    };
+  }
+
+  function getDefaultContinuity() {
+    return [
+      {
+        id: 'c_owner',
+        name: 'Bà Thủy (Chủ quán)',
+        role: 'Nhân vật',
+        active: true,
+        description: 'Vietnamese woman in her late 50s with a warm smile, neatly tied low bun, wearing a clean muted sage-green cotton apron over a beige linen shirt'
+      },
+      {
+        id: 'c_dish',
+        name: 'Bánh giò nóng lá chuối',
+        role: 'Món chính',
+        active: true,
+        description: 'freshly unwrapped pyramid-shaped Vietnamese banh gio on dark green banana leaves, glossy steamed rice flour cake opened to reveal minced pork, wood ear mushrooms, and quail egg with gentle rising steam'
+      },
+      {
+        id: 'c_sides',
+        name: 'Giò lụa & Dưa góp',
+        role: 'Món kèm',
+        active: true,
+        description: 'two thick ivory slices of Vietnamese gio lua pork sausage and a small ceramic saucer of crisp pickled papaya and carrot strips'
+      },
+      {
+        id: 'c_stall',
+        name: 'Quầy quán buổi sáng',
+        role: 'Bối cảnh',
+        active: true,
+        description: 'clean tidy Hanoi neighborhood morning food stall with a stainless-steel steamer pot, fresh banana leaf stack, and soft morning sunlight'
+      }
+    ];
+  }
+
+  function formatPriceSummary(priceList) {
+    return (priceList || [])
+      .filter(function (p) { return p && (p.item || p.priceText); })
+      .map(function (p) {
+        return (p.item || '').trim() + ' ' + (p.priceText || '').trim();
+      })
+      .join(', ');
+  }
+
+  function countVietnameseWords(text) {
+    if (!text || typeof text !== 'string') return 0;
+    var cleaned = text
+      .replace(/[.,!?;:"'()\[\]{}·—–…|]/g, ' ')
+      .trim();
+    if (!cleaned) return 0;
+    return cleaned.split(/\s+/).filter(Boolean).length;
+  }
+
+  function clampCaptionWords(text, maxWords) {
+    var limit = maxWords || MAX_CAPTION_WORDS;
+    var words = (text || '').trim().split(/\s+/).filter(Boolean);
+    if (countVietnameseWords(text) <= limit) return (text || '').trim();
+    var kept = [];
+    for (var i = 0; i < words.length; i++) {
+      kept.push(words[i]);
+      if (countVietnameseWords(kept.join(' ')) >= limit) break;
+    }
+    return kept.join(' ').replace(/[,:;·\-–—]+$/, '');
+  }
+
+  function computeClipPlan(totalSeconds) {
+    var total = parseInt(totalSeconds, 10);
+    if (!isFinite(total) || total <= 0) total = 30;
+    if (total === 15) return [8, 7];
+    if (total === 30) return [8, 8, 8, 6];
+    if (total === 45) return [8, 8, 8, 8, 7, 6];
+    if (total === 60) return [8, 8, 8, 8, 8, 7, 7, 6];
+
+    var count = Math.max(1, Math.ceil(total / MAX_CLIP_SECONDS));
+    var base = Math.floor(total / count);
+    var rem = total % count;
+    var plan = [];
+    for (var i = 0; i < count; i++) {
+      plan.push(base + (i < rem ? 1 : 0));
+    }
+    return plan;
+  }
+
+  function formatSec(sec) {
+    var n = Math.max(0, Math.round(Number(sec) || 0));
+    var mins = Math.floor(n / 60);
+    var rem = n % 60;
+    return mins + ':' + (rem < 10 ? '0' + rem : '' + rem);
+  }
+
+  function formatTrimNote(duration, trimMode) {
+    var d = Number(duration) || 0;
+    if (d <= 0) return 'Chưa đặt thời lượng';
+    if (d > MAX_CLIP_SECONDS) return 'Vượt quá clip Flow 8s (cần tách cảnh hoặc giảm ≤ 8s)';
+    if (d === MAX_CLIP_SECONDS) return 'Clip Flow 8s · Giữ trọn 8s';
+    var cut = MAX_CLIP_SECONDS - d;
+    if (trimMode === 'start') {
+      return 'Clip Flow 8s · Cắt ' + cut + 's đầu (dùng ' + formatSec(cut) + '–0:08)';
+    }
+    if (trimMode === 'middle') {
+      var start = Math.floor(cut / 2);
+      var end = start + d;
+      return 'Clip Flow 8s · Lấy đoạn giữa (' + formatSec(start) + '–' + formatSec(end) + ')';
+    }
+    return 'Clip Flow 8s · Cắt ' + cut + 's cuối (dùng 0:00–' + formatSec(d) + ')';
+  }
+
+  function getActiveContinuity(continuityItems) {
+    return (continuityItems || []).filter(function (c) {
+      return c && c.active !== false && c.description && c.description.trim().length > 0;
+    });
+  }
+
+  function stripSuffixAndContinuity(promptText) {
+    var text = (promptText || '').trim();
+    // Remove trailing Flow suffix if present
+    var suffixRegex = /,?\s*vertical\s+9:16\s*,\s*photorealistic\s*,\s*no\s+text\s+in\s+the\s+image\.?\s*$/i;
+    text = text.replace(suffixRegex, '').trim();
+    // Remove previously composed Continuity block
+    var contIdx = text.lastIndexOf('Continuity:');
+    if (contIdx !== -1) {
+      text = text.slice(0, contIdx).trim();
+    }
+    text = text.replace(/[.;,\s]+$/, '').trim();
+    return text;
+  }
+
+  function composeFlowPrompt(baseOrFullPrompt, continuityItems) {
+    var core = stripSuffixAndContinuity(baseOrFullPrompt);
+    if (!core) {
+      core = 'Close-up vertical commercial video shot of the featured product in warm natural daylight';
+    }
+    var active = getActiveContinuity(continuityItems);
+    var parts = [core];
+    if (active.length > 0) {
+      var contText = active.map(function (item) {
+        return item.description.trim().replace(/[.]+$/, '');
+      }).join('; ');
+      parts.push('Continuity: ' + contText);
+    }
+    return parts.join('. ') + '. ' + FLOW_SUFFIX;
+  }
+
+  function buildPriceLineForCaption(priceList) {
+    var items = (priceList || []).filter(function (p) { return p && p.item && p.priceText; });
+    if (items.length === 0) return 'Giá minh bạch, phục vụ nóng mỗi ngày';
+    var compact = items.map(function (p) {
+      return p.item.trim() + ' ' + p.priceText.trim();
+    }).join(' · ');
+    return clampCaptionWords(compact, MAX_CAPTION_WORDS);
+  }
+
+  function buildPriceVo(priceList, shopName) {
+    var items = (priceList || []).filter(function (p) { return p && p.item && p.priceText; });
+    if (items.length === 0) {
+      return 'Ghé ' + (shopName || 'quán') + ' để thưởng thức hương vị nóng hổi chuẩn nhà làm.';
+    }
+    var parts = items.map(function (p) {
+      return p.item.trim() + ' ' + p.priceText.trim();
+    });
+    return 'Tại ' + (shopName || 'quán') + ': ' + parts.join(', ') + '.';
+  }
+
+  function generateScenesFromBrief(brief, continuityItems, settings) {
+    var plan = computeClipPlan(brief.totalLength);
+    var toneKey = TONE_PROFILES[brief.tone] ? brief.tone : 'ấm cúng';
+    var tone = TONE_PROFILES[toneKey];
+    var shopName = (settings && settings.shopName ? settings.shopName.trim() : '') || 'Bánh Giò Bà Thủy';
+    var priceList = (settings && settings.priceList) ? settings.priceList : [];
+    var product = (brief.product || shopName).trim();
+    var cta = (brief.cta || tone.ctaFallback).trim();
+    var isBanhGio = /bánh\s*giò/i.test(product + ' ' + shopName);
+
+    var beatPool = [
+      {
+        shotType: SHOT_TYPES[1].vi,
+        shotEn: SHOT_TYPES[1].en,
+        cameraMove: CAMERA_MOVES[0].vi,
+        cameraEn: CAMERA_MOVES[0].en,
+        visual: isBanhGio
+          ? 'Mở nắp xửng hấp nghi ngút khói, tay bà Thủy nhẹ nhàng gắp chiếc bánh giò nóng hổi ra đĩa.'
+          : 'Mở cảnh trực diện vào ' + product + ' đang được chuẩn bị tươi mới, ánh sáng tự nhiên rõ nét.',
+        caption: isBanhGio ? clampCaptionWords(tone.hookCaption, 12) : clampCaptionWords(product + ' tươi ngon mỗi ngày', 12),
+        vo: isBanhGio ? tone.hookVo : 'Khởi đầu ngày mới cùng ' + product + ' tại ' + shopName + '.',
+        actionEn: isBanhGio
+          ? 'lifting the stainless steamer lid with soft rising steam as warm hands gently place a steaming leaf-wrapped banh gio onto a clean ceramic plate'
+          : 'introducing ' + product + ' freshly prepared on a tidy counter with natural motion and inviting texture',
+        useStartFrame: true,
+        startFrameNote: 'Đính kèm ảnh chụp thật sản phẩm/quầy ' + shopName + ' làm Start Frame để khóa nhận diện.'
+      },
+      {
+        shotType: SHOT_TYPES[0].vi,
+        shotEn: SHOT_TYPES[0].en,
+        cameraMove: CAMERA_MOVES[2].vi,
+        cameraEn: CAMERA_MOVES[2].en,
+        visual: isBanhGio
+          ? 'Tách lớp lá chuối xanh, dùng thìa xắn nhẹ làm lộ lớp bột mịn và nhân thịt băm, mộc nhĩ, trứng cút.'
+          : 'Đặc tả cận cảnh kết cấu và nguyên liệu tươi ngon của ' + product + '.',
+        caption: isBanhGio ? clampCaptionWords(tone.detailCaption, 12) : clampCaptionWords('Nguyên liệu tuyển chọn, chuẩn vị nhà làm', 12),
+        vo: isBanhGio ? tone.detailVo : 'Từng phần ' + product + ' đều được chuẩn bị tỉ mỉ để giữ trọn độ ngon tự nhiên.',
+        actionEn: isBanhGio
+          ? 'gently peeling back dark green banana leaves and using a spoon to reveal tender glossy steamed rice cake filled with savory minced pork, wood ear mushrooms, and quail egg'
+          : 'macro detail view showcasing fresh ingredients, rich surface texture, and careful handmade craft',
+        useStartFrame: true,
+        startFrameNote: 'Dùng khung hình cuối cảnh 1 làm Start Frame để chuyển cảnh liền mạch.'
+      },
+      {
+        shotType: SHOT_TYPES[3].vi,
+        shotEn: SHOT_TYPES[3].en,
+        cameraMove: CAMERA_MOVES[1].vi,
+        cameraEn: CAMERA_MOVES[1].en,
+        visual: isBanhGio
+          ? 'Đặt gọn phần bánh giò nóng bên cạnh hai lát giò lụa dày và đĩa dưa góp chua ngọt giòn tươi.'
+          : 'Bày trọn bộ sản phẩm theo bảng giá gọn gàng trên bàn sạch sẽ.',
+        caption: buildPriceLineForCaption(priceList),
+        vo: buildPriceVo(priceList, shopName),
+        actionEn: isBanhGio
+          ? 'neat presentation of the unwrapped steaming banh gio next to thick slices of gio lua pork sausage and a small saucer of crisp pickled papaya and carrot'
+          : 'clean overhead arrangement of the featured menu items neatly plated on a tidy table surface',
+        useStartFrame: false,
+        startFrameNote: ''
+      },
+      {
+        shotType: SHOT_TYPES[2].vi,
+        shotEn: SHOT_TYPES[2].en,
+        cameraMove: CAMERA_MOVES[4].vi,
+        cameraEn: CAMERA_MOVES[4].en,
+        visual: isBanhGio
+          ? 'Khách gắp miếng bánh giò kèm giò lụa và dưa góp, nở nụ cười hài lòng trong nắng sáng.'
+          : 'Khoảnh khắc khách hàng thưởng thức ' + product + ' với nụ cười hài lòng.',
+        caption: isBanhGio ? clampCaptionWords(tone.comboCaption, 12) : clampCaptionWords('Thưởng thức trọn vị cùng ' + shopName, 12),
+        vo: isBanhGio ? tone.comboVo : 'Hương vị hài hòa, phù hợp cho ' + (brief.audience || 'khách hàng mỗi ngày') + '.',
+        actionEn: isBanhGio
+          ? 'a happy customer enjoying a warm bite of banh gio paired with gio lua and crisp pickles at the bright morning stall'
+          : 'a smiling customer enjoying the freshly served item in a welcoming natural-light setting',
+        useStartFrame: false,
+        startFrameNote: ''
+      },
+      {
+        shotType: SHOT_TYPES[1].vi,
+        shotEn: SHOT_TYPES[1].en,
+        cameraMove: CAMERA_MOVES[5].vi,
+        cameraEn: CAMERA_MOVES[5].en,
+        visual: isBanhGio
+          ? 'Tay bà Thủy gói thêm phần mang đi gọn gàng sạch sẽ, hơi nóng vẫn phảng phất.'
+          : 'Quá trình hoàn thiện và đóng gói gọn gàng sạch sẽ tại ' + shopName + '.',
+        caption: isBanhGio ? clampCaptionWords(tone.tasteCaption, 12) : clampCaptionWords('Sạch sẽ, chỉn chu trong từng phần', 12),
+        vo: isBanhGio ? tone.tasteVo : 'Mọi phần đều được làm mới liên tục, sạch sẽ và đồng đều chất lượng.',
+        actionEn: isBanhGio
+          ? 'skilled gentle hands packing a fresh warm portion neatly at the spotless counter while soft morning light illuminates the stall'
+          : 'careful hygienic preparation and neat packaging at the counter with crisp natural light',
+        useStartFrame: false,
+        startFrameNote: ''
+      },
+      {
+        shotType: SHOT_TYPES[2].vi,
+        shotEn: SHOT_TYPES[2].en,
+        cameraMove: CAMERA_MOVES[3].vi,
+        cameraEn: CAMERA_MOVES[3].en,
+        visual: isBanhGio
+          ? 'Góc quay rõ mặt quầy sạch sẽ và nụ cười hiền hậu của bà Thủy đưa phần bánh nóng ra phía trước.'
+          : 'Bố cục rộng giới thiệu không gian sạch đẹp của ' + shopName + ' và sản phẩm sẵn sàng phục vụ.',
+        caption: clampCaptionWords(shopName + ' · Nóng ngon mỗi sáng', 12),
+        vo: 'Mỗi sáng tại ' + shopName + ', mẻ mới luôn sẵn sàng nóng hổi đón khách.',
+        actionEn: isBanhGio
+          ? 'warm welcoming portrait at the tidy morning stall as the owner offers a fresh steaming plate toward the viewer with a friendly smile'
+          : 'inviting wide counter view presenting the finished product ready to serve in soft daylight',
+        useStartFrame: false,
+        startFrameNote: ''
+      },
+      {
+        shotType: SHOT_TYPES[0].vi,
+        shotEn: SHOT_TYPES[0].en,
+        cameraMove: CAMERA_MOVES[0].vi,
+        cameraEn: CAMERA_MOVES[0].en,
+        visual: isBanhGio
+          ? 'Cận cảnh khói nhẹ bốc lên từ phần bánh giò, lát giò lụa và chén dưa góp trước khi kết thúc.'
+          : 'Cận cảnh thành phẩm ' + product + ' sắc nét với ánh sáng đẹp mắt.',
+        caption: buildPriceLineForCaption(priceList),
+        vo: 'Ghi nhớ bảng giá rõ ràng: ' + formatPriceSummary(priceList) + '.',
+        actionEn: isBanhGio
+          ? 'crisp beauty hero shot of the steaming banh gio beside gio lua slices and pickled papaya saucer in glowing morning light'
+          : 'crisp hero product beauty shot with appetizing highlights and clean minimalist framing',
+        useStartFrame: true,
+        startFrameNote: 'Có thể đính ảnh món ăn hoàn chỉnh của quán làm Start Frame cho cảnh kết.'
+      },
+      {
+        shotType: SHOT_TYPES[4].vi,
+        shotEn: SHOT_TYPES[4].en,
+        cameraMove: CAMERA_MOVES[0].vi,
+        cameraEn: CAMERA_MOVES[0].en,
+        visual: isBanhGio
+          ? 'Khung kết ấm áp tại quầy ' + shopName + ': phần bánh giò nóng đặt trang trọng giữa khung hình, ánh nắng nhẹ dịu.'
+          : 'Khung kết gọn gàng với ' + product + ' của ' + shopName + ' sẵn sàng mời khách.',
+        caption: clampCaptionWords(cta, 12),
+        vo: cta,
+        actionEn: isBanhGio
+          ? 'final hero closing frame of the complete steaming banh gio meal with gio lua and pickles on a tidy wooden counter bathed in gentle morning sunlight'
+          : 'clean closing hero shot of the finished product centered neatly in natural lighting with calm background bokeh',
+        useStartFrame: false,
+        startFrameNote: ''
+      }
+    ];
+
+    // Pick balanced beats matching scene count (always include Hook first, Price mid, CTA last)
+    var selectedBeats = [];
+    if (plan.length === 1) {
+      selectedBeats = [beatPool[2]];
+    } else if (plan.length === 2) {
+      selectedBeats = [beatPool[0], beatPool[2]];
+      selectedBeats[1] = clone(beatPool[2]);
+      selectedBeats[1].vo = buildPriceVo(priceList, shopName) + ' ' + cta;
+    } else if (plan.length === 4) {
+      selectedBeats = [beatPool[0], beatPool[1], beatPool[2], beatPool[7]];
+    } else if (plan.length === 6) {
+      selectedBeats = [beatPool[0], beatPool[1], beatPool[2], beatPool[3], beatPool[5], beatPool[7]];
+    } else if (plan.length === 8) {
+      selectedBeats = beatPool.slice(0, 8);
+    } else {
+      for (var i = 0; i < plan.length; i++) {
+        selectedBeats.push(beatPool[i % beatPool.length]);
+      }
+      selectedBeats[selectedBeats.length - 1] = beatPool[7];
+    }
+
+    return plan.map(function (dur, idx) {
+      var beat = selectedBeats[idx];
+      var basePrompt = beat.shotEn + ', ' + beat.cameraEn + ', ' + beat.actionEn + ', ' + tone.lightingEn;
+      return {
+        id: uid('sc'),
+        duration: dur,
+        trimMode: 'end',
+        shotType: beat.shotType,
+        cameraMove: beat.cameraMove,
+        visual: beat.visual,
+        caption: clampCaptionWords(beat.caption, MAX_CAPTION_WORDS),
+        vo: beat.vo,
+        flowPrompt: composeFlowPrompt(basePrompt, continuityItems),
+        useStartFrame: !!beat.useStartFrame,
+        startFrameNote: beat.startFrameNote || ''
+      };
+    });
+  }
+
+  function parseMustAvoid(raw) {
+    if (!raw || typeof raw !== 'string') return [];
+    return raw
+      .split(/[\n,;]+/)
+      .map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0; });
+  }
+
+  function normalizePriceNumber(rawToken) {
+    if (!rawToken) return null;
+    var s = rawToken.toLowerCase().trim();
+    var kMatch = s.match(/^(\d+(?:[.,]\d+)?)\s*k\b/);
+    if (kMatch) {
+      var num = parseFloat(kMatch[1].replace(',', '.'));
+      return isFinite(num) ? Math.round(num * 1000) : null;
+    }
+    var digits = s.replace(/[^\d]/g, '');
+    if (!digits) return null;
+    var parsed = parseInt(digits, 10);
+    return isFinite(parsed) ? parsed : null;
+  }
+
+  function normalizeTextLoose(str) {
+    return (str || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function extractPriceMentions(text) {
+    if (!text || typeof text !== 'string') return [];
+    var results = [];
+    // Matches e.g. 17.000đ/cái, 6.000đ/phần, 17000đ, 17.000 vnd, 17k, 20k/cái, 25.000 đồng
+    var regex = /\b\d{1,3}(?:[.,]\d{3})+\s*(?:đ|vnđ|vnd|đồng)(?:\s*\/\s*[a-zà-ỹđ]+)?|\b\d{4,7}\s*(?:đ|vnđ|vnd|đồng)(?:\s*\/\s*[a-zà-ỹđ]+)?|\b\d{1,3}(?:[.,]\d{3})+\b(?=\s*(?:\/|\b))|\b\d{1,4}\s*k(?:\s*\/\s*[a-zà-ỹđ]+)?\b/gi;
+    var m;
+    while ((m = regex.exec(text)) !== null) {
+      var token = m[0].trim();
+      // Ignore false positives like "4k" video resolution inside English Flow prompt? We only scan Vietnamese fields + CTA, not English prompt!
+      results.push({
+        token: token,
+        index: m.index,
+        numeric: normalizePriceNumber(token)
+      });
+    }
+    return results;
+  }
+
+  function detectPhoneOrAddress(text) {
+    if (!text || typeof text !== 'string') return [];
+    var hits = [];
+
+    // Use Unicode-safe boundary instead of ASCII-only \b so Vietnamese "đường", "địa chỉ", "điện thoại" always match
+    var B = '(?:^|[\\s,.;:!?()\\-–—"\'/])';
+    var phonePatterns = [
+      { label: 'Số điện thoại', regex: new RegExp(B + '((?:\\+?84|0)(?:[\\s.\\-]*\\d){8,10})(?=$|[\\s,.;:!?()\\-–—"\'/])', 'g') },
+      { label: 'Tổng đài/Hotline', regex: new RegExp(B + '(1[89]00[\\s.\\-]?\\d{4,6})(?=$|[\\s,.;:!?()\\-–—"\'/])', 'g') },
+      { label: 'Từ khóa số liên hệ', regex: new RegExp(B + '(hotline|sđt|sdt|số\\s+điện\\s+thoại|điện\\s+thoại)(?=$|[\\s,.;:!?()\\-–—"\'/:])', 'gi') }
+    ];
+
+    var addressPatterns = [
+      { label: 'Địa chỉ số nhà/ngõ', regex: new RegExp(B + '(số\\s+\\d+[a-z]?|ngõ\\s+\\d+|ngách\\s+\\d+|hẻm\\s+\\d+|kiệt\\s+\\d+|địa\\s*chỉ\\s*:)', 'gi') },
+      { label: 'Địa chỉ đường/phố/quận', regex: new RegExp(B + '((?:đường|phố|phường|quận|huyện|thị\\s*xã)\\s+[A-ZÀ-ỸĐ][a-zà-ỹđ]+(?:\\s+[A-ZÀ-ỸĐ][a-zà-ỹđ]+)*)', 'g') },
+      { label: 'Địa chỉ số hẻm', regex: new RegExp(B + '(\\d{1,4}\\/\\d{1,4}\\s+[A-ZÀ-ỸĐ][a-zà-ỹđ]+)', 'g') }
+    ];
+
+    var all = phonePatterns.concat(addressPatterns);
+    for (var i = 0; i < all.length; i++) {
+      var m;
+      all[i].regex.lastIndex = 0;
+      while ((m = all[i].regex.exec(text)) !== null) {
+        var found = (m[1] || m[0]).trim();
+        hits.push(all[i].label + ': "' + found + '"');
+      }
+    }
+    return hits;
+  }
+
+  function validateScript(project, settings) {
+    var scenes = (project && project.scenes) ? project.scenes : [];
+    var brief = (project && project.brief) ? project.brief : {};
+    var continuity = (project && project.continuity) ? project.continuity : [];
+    var priceList = (settings && settings.priceList) ? settings.priceList : [];
+
+    // 1. Duration match + max 8s per scene
+    var durationReasons = [];
+    var targetLength = Number(brief.totalLength) || 0;
+    var actualLength = scenes.reduce(function (sum, sc) {
+      return sum + (Number(sc.duration) || 0);
+    }, 0);
+
+    if (scenes.length === 0) {
+      durationReasons.push({ text: 'Chưa có cảnh nào trong kịch bản.' });
+    }
+    scenes.forEach(function (sc, idx) {
+      var d = Number(sc.duration) || 0;
+      if (d <= 0 || d > MAX_CLIP_SECONDS) {
+        durationReasons.push({
+          text: 'Cảnh ' + (idx + 1) + ' có thời lượng ' + d + 's (mỗi clip Flow chỉ tối đa 8s và tối thiểu 1s).',
+          sceneIndex: idx
+        });
+      }
+    });
+    if (actualLength !== targetLength) {
+      durationReasons.push({
+        text: 'Tổng thời lượng hiện tại là ' + actualLength + 's, chưa khớp mục tiêu ' + targetLength + 's.'
+      });
+    }
+
+    // 2. Every caption <= 12 words
+    var captionReasons = [];
+    scenes.forEach(function (sc, idx) {
+      var wc = countVietnameseWords(sc.caption);
+      if (wc > MAX_CAPTION_WORDS) {
+        captionReasons.push({
+          text: 'Cảnh ' + (idx + 1) + ' có chữ trên hình dài ' + wc + ' từ (tối đa 12 từ).',
+          sceneIndex: idx
+        });
+      }
+    });
+
+    // 3. Price text equals configured price list
+    var priceReasons = [];
+    var configuredNumericItems = priceList
+      .filter(function (p) { return p && p.priceText && normalizePriceNumber(p.priceText) !== null; })
+      .map(function (p) {
+        return {
+          item: (p.item || '').trim(),
+          priceText: p.priceText.trim(),
+          normPriceText: normalizeTextLoose(p.priceText),
+          numeric: normalizePriceNumber(p.priceText)
+        };
+      });
+
+    var priceSources = [{ label: 'Brief (CTA)', text: brief.cta || '', sceneIndex: null }];
+    scenes.forEach(function (sc, idx) {
+      priceSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Chữ trên hình)', text: sc.caption || '', sceneIndex: idx });
+      priceSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Lời thoại VO)', text: sc.vo || '', sceneIndex: idx });
+      priceSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Hình ảnh)', text: sc.visual || '', sceneIndex: idx });
+    });
+
+    priceSources.forEach(function (src) {
+      var mentions = extractPriceMentions(src.text);
+      mentions.forEach(function (m) {
+        var normToken = normalizeTextLoose(m.token);
+        var exactMatches = configuredNumericItems.filter(function (ci) {
+          return ci.normPriceText === normToken;
+        });
+
+        if (exactMatches.length === 0) {
+          // Check if numeric matches one of configured items (meaning format differs, e.g. "17k" instead of "17.000đ/cái")
+          var sameNum = configuredNumericItems.find(function (ci) { return ci.numeric === m.numeric; });
+          if (sameNum) {
+            priceReasons.push({
+              text: src.label + ' ghi "' + m.token + '" chưa đúng định dạng bảng giá "' + sameNum.priceText + '".',
+              sceneIndex: src.sceneIndex
+            });
+          } else {
+            var expectedList = configuredNumericItems.map(function (ci) {
+              return ci.item + ' ' + ci.priceText;
+            }).join(', ');
+            priceReasons.push({
+              text: src.label + ' ghi "' + m.token + '" không khớp bảng giá đã cài (' + (expectedList || 'chưa cài giá') + ').',
+              sceneIndex: src.sceneIndex
+            });
+          }
+          return;
+        }
+
+        // Verify item-price pairing if an item name appears right before the price
+        var beforeSlice = normalizeTextLoose(src.text.slice(Math.max(0, m.index - 28), m.index));
+        configuredNumericItems.forEach(function (ci) {
+          if (!ci.item) return;
+          var itemNorm = normalizeTextLoose(ci.item);
+          if (beforeSlice.indexOf(itemNorm) !== -1 && ci.normPriceText !== normToken) {
+            // Only flag if this item name is the closest item right before the price
+            var lastPos = beforeSlice.lastIndexOf(itemNorm);
+            var anotherCloser = configuredNumericItems.some(function (other) {
+              if (other === ci || !other.item) return false;
+              return beforeSlice.lastIndexOf(normalizeTextLoose(other.item)) > lastPos;
+            });
+            if (!anotherCloser) {
+              priceReasons.push({
+                text: src.label + ' ghép "' + ci.item + '" với giá "' + m.token + '" (đúng phải là "' + ci.priceText + '").',
+                sceneIndex: src.sceneIndex
+              });
+            }
+          }
+        });
+      });
+    });
+
+    // 4. No phone numbers or addresses
+    var contactReasons = [];
+    var contactSources = [
+      { label: 'Brief (CTA)', text: brief.cta || '', sceneIndex: null },
+      { label: 'Brief (Thông tin bắt buộc)', text: brief.mustInclude || '', sceneIndex: null }
+    ];
+    scenes.forEach(function (sc, idx) {
+      contactSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Chữ trên hình)', text: sc.caption || '', sceneIndex: idx });
+      contactSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Lời thoại VO)', text: sc.vo || '', sceneIndex: idx });
+      contactSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Hình ảnh)', text: sc.visual || '', sceneIndex: idx });
+      contactSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Prompt Flow)', text: sc.flowPrompt || '', sceneIndex: idx });
+      contactSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Start Frame)', text: sc.startFrameNote || '', sceneIndex: idx });
+    });
+
+    contactSources.forEach(function (src) {
+      var hits = detectPhoneOrAddress(src.text);
+      hits.forEach(function (hit) {
+        contactReasons.push({
+          text: src.label + ' có ' + hit + '.',
+          sceneIndex: src.sceneIndex
+        });
+      });
+    });
+
+    // 5. Nothing from must-avoid list
+    var avoidReasons = [];
+    var avoidTerms = parseMustAvoid(brief.mustAvoid);
+    if (avoidTerms.length > 0) {
+      var avoidSources = [{ label: 'Brief (CTA)', text: brief.cta || '', sceneIndex: null }];
+      scenes.forEach(function (sc, idx) {
+        avoidSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Chữ trên hình)', text: sc.caption || '', sceneIndex: idx });
+        avoidSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Lời thoại VO)', text: sc.vo || '', sceneIndex: idx });
+        avoidSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Hình ảnh)', text: sc.visual || '', sceneIndex: idx });
+        avoidSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Prompt Flow)', text: sc.flowPrompt || '', sceneIndex: idx });
+        avoidSources.push({ label: 'Cảnh ' + (idx + 1) + ' (Start Frame)', text: sc.startFrameNote || '', sceneIndex: idx });
+      });
+
+      avoidTerms.forEach(function (term) {
+        var normTerm = normalizeTextLoose(term);
+        avoidSources.forEach(function (src) {
+          if (normalizeTextLoose(src.text).indexOf(normTerm) !== -1) {
+            avoidReasons.push({
+              text: src.label + ' chứa từ cần tránh "' + term + '".',
+              sceneIndex: src.sceneIndex
+            });
+          }
+        });
+      });
+    }
+
+    // 6. Flow prompt suffix + active continuity word-for-word
+    var flowReasons = [];
+    var activeContinuity = getActiveContinuity(continuity);
+    scenes.forEach(function (sc, idx) {
+      var prompt = (sc.flowPrompt || '').trim();
+      if (!prompt.endsWith(FLOW_SUFFIX)) {
+        flowReasons.push({
+          text: 'Cảnh ' + (idx + 1) + ' thiếu đuôi bắt buộc "' + FLOW_SUFFIX + '".',
+          sceneIndex: idx
+        });
+      }
+      activeContinuity.forEach(function (item) {
+        var desc = item.description.trim().replace(/[.]+$/, '');
+        if (prompt.indexOf(desc) === -1) {
+          flowReasons.push({
+            text: 'Cảnh ' + (idx + 1) + ' chưa lặp nguyên văn mục nhất quán "' + (item.name || item.role || 'Mục') + '".',
+            sceneIndex: idx
+          });
+        }
+      });
+    });
+
+    var checks = [
+      { id: 'duration', title: 'Tổng thời lượng khớp (' + actualLength + 's / ' + targetLength + 's) & mỗi cảnh ≤ 8s', passed: durationReasons.length === 0, reasons: durationReasons },
+      { id: 'captions', title: 'Mọi chữ trên màn hình ≤ 12 từ', passed: captionReasons.length === 0, reasons: captionReasons },
+      { id: 'prices', title: 'Giá trong kịch bản khớp bảng giá đã cài đặt', passed: priceReasons.length === 0, reasons: priceReasons },
+      { id: 'noContact', title: 'Không có số điện thoại hoặc địa chỉ', passed: contactReasons.length === 0, reasons: contactReasons },
+      { id: 'mustAvoid', title: 'Không chứa nội dung trong danh sách cần tránh', passed: avoidReasons.length === 0, reasons: avoidReasons },
+      { id: 'flowCompliance', title: 'Prompt Flow đủ đuôi 9:16 và lặp nguyên văn bảng nhất quán', passed: flowReasons.length === 0, reasons: flowReasons }
+    ];
+
+    var passed = checks.every(function (c) { return c.passed; });
+    return {
+      passed: passed,
+      statusLabel: passed ? 'ĐẠT' : 'CHƯA ĐẠT',
+      actualLength: actualLength,
+      targetLength: targetLength,
+      sceneCount: scenes.length,
+      checks: checks
+    };
+  }
+
+  function formatOneLineReport(project, validation) {
+    var name = (project && project.brief && project.brief.title ? project.brief.title.trim() : '') || 'Chưa đặt tên';
+    var v = validation || { sceneCount: 0, actualLength: 0, statusLabel: 'CHƯA ĐẠT' };
+    return 'KỊCH BẢN · ' + name + ' · ' + v.sceneCount + ' cảnh · ' + v.actualLength + 's · ' + v.statusLabel;
+  }
+
+  function buildAllPromptsExport(project, settings, validation) {
+    var scenes = project.scenes || [];
+    var lines = [];
+    lines.push(formatOneLineReport(project, validation));
+    lines.push('Quán/Khách hàng: ' + (settings.shopName || ''));
+    lines.push('Model: Google Flow (Omni) · 8s/clip · 9:16');
+    lines.push('');
+    var cursor = 0;
+    scenes.forEach(function (sc, idx) {
+      var d = Number(sc.duration) || 0;
+      lines.push('--- CẢNH ' + (idx + 1) + ' (' + formatSec(cursor) + '–' + formatSec(cursor + d) + ' · Dùng ' + d + 's · ' + formatTrimNote(d, sc.trimMode) + ') ---');
+      if (sc.useStartFrame && sc.startFrameNote && sc.startFrameNote.trim()) {
+        lines.push('START FRAME: ' + sc.startFrameNote.trim());
+      } else if (sc.useStartFrame) {
+        lines.push('START FRAME: Đính kèm ảnh tham chiếu cho cảnh này.');
+      }
+      lines.push(sc.flowPrompt.trim());
+      lines.push('');
+      cursor += d;
+    });
+    return lines.join('\n').trim() + '\n';
+  }
+
+  function buildPlainTextExport(project, settings, validation) {
+    var brief = project.brief || {};
+    var scenes = project.scenes || [];
+    var activeCont = getActiveContinuity(project.continuity);
+    var report = formatOneLineReport(project, validation);
+    var lines = [];
+
+    lines.push(report);
+    lines.push('============================================================');
+    lines.push('QUÁN / KHÁCH HÀNG: ' + (settings.shopName || ''));
+    lines.push('BẢNG GIÁ ÁP DỤNG: ' + (formatPriceSummary(settings.priceList) || '(chưa cài)'));
+    lines.push('SẢN PHẨM / CHỦ ĐỀ: ' + (brief.product || ''));
+    lines.push('ĐỐI TƯỢNG: ' + (brief.audience || ''));
+    lines.push('THỜI LƯỢNG MỤC TIÊU: ' + brief.totalLength + 's · GIỌNG ĐIỆU: ' + brief.tone);
+    lines.push('CTA: ' + (brief.cta || ''));
+    lines.push('THÔNG TIN BẮT BUỘC: ' + (brief.mustInclude || ''));
+    lines.push('ĐIỀU CẦN TRÁNH: ' + (brief.mustAvoid || '(không có)'));
+    lines.push('');
+
+    lines.push('BẢNG NHẤT QUÁN HÌNH ẢNH (LẶP NGUYÊN VĂN TRONG MỌI PROMPT)');
+    lines.push('------------------------------------------------------------');
+    if (activeCont.length === 0) {
+      lines.push('(Chưa có mục nhất quán nào đang bật)');
+    } else {
+      activeCont.forEach(function (c, i) {
+        lines.push((i + 1) + '. [' + (c.role || 'Mục') + '] ' + (c.name || '') + ': ' + c.description.trim());
+      });
+    }
+    lines.push('');
+
+    lines.push('BẢNG PHÂN CẢNH CHI TIẾT (GOOGLE FLOW OMNI · 8S/CLIP · 9:16)');
+    lines.push('------------------------------------------------------------');
+    var cursor = 0;
+    scenes.forEach(function (sc, idx) {
+      var d = Number(sc.duration) || 0;
+      lines.push('CẢNH ' + (idx + 1) + ' | ' + formatSec(cursor) + '–' + formatSec(cursor + d) + ' (' + d + 's) | ' + formatTrimNote(d, sc.trimMode));
+      lines.push('  - Cỡ cảnh: ' + sc.shotType);
+      lines.push('  - Chuyển động máy: ' + sc.cameraMove);
+      lines.push('  - Hình ảnh: ' + sc.visual);
+      lines.push('  - Chữ trên hình (' + countVietnameseWords(sc.caption) + '/12 từ): ' + sc.caption);
+      lines.push('  - Lời thoại (VO): ' + sc.vo);
+      if (sc.useStartFrame) {
+        lines.push('  - Ghi chú Start Frame: ' + (sc.startFrameNote || 'Đính kèm ảnh tham chiếu.'));
+      }
+      lines.push('  - Prompt Flow (EN): ' + sc.flowPrompt.trim());
+      lines.push('');
+      cursor += d;
+    });
+
+    lines.push('KẾT QUẢ KIỂM DUYỆT TRƯỚC KHI XUẤT: ' + validation.statusLabel);
+    lines.push('------------------------------------------------------------');
+    validation.checks.forEach(function (chk) {
+      lines.push('[' + (chk.passed ? 'ĐẠT' : 'CHƯA ĐẠT') + '] ' + chk.title);
+      chk.reasons.forEach(function (r) {
+        lines.push('    * ' + r.text);
+      });
+    });
+    lines.push('');
+    lines.push(report);
+
+    return lines.join('\n') + '\n';
+  }
+
+  function createDefaultBanhGioProject(settings) {
+    var s = settings || getDefaultSettings();
+    var continuity = getDefaultContinuity();
+    var brief = {
+      title: 'Bánh giò nóng buổi sáng',
+      product: 'Bánh giò nóng lá chuối kèm giò lụa và dưa góp',
+      audience: 'Nhân viên văn phòng, học sinh và gia đình tìm bữa sáng nóng gọn',
+      totalLength: 30,
+      tone: 'ấm cúng',
+      cta: 'Sáng mai ghé quán thưởng thức bánh giò nóng nhé!',
+      mustInclude: formatPriceSummary(s.priceList),
+      mustAvoid: 'bánh bị nhão, ít nhân, chờ lâu, đồ công nghiệp, giá đắt'
+    };
+    return {
+      id: 'proj_banh_gio_default',
+      brief: brief,
+      continuity: continuity,
+      scenes: generateScenesFromBrief(brief, continuity, s)
+    };
+  }
+
+  function createCoffeeClientPreset() {
+    var settings = {
+      shopName: 'Tiệm Cà Phê Phố Nhỏ',
+      priceList: [
+        { id: 'p_cfs', item: 'Cà phê sữa đá', priceText: '28.000đ/ly' },
+        { id: 'p_bx', item: 'Bạc xỉu', priceText: '32.000đ/ly' },
+        { id: 'p_tra', item: 'Trà đá', priceText: 'tặng kèm' }
+      ]
+    };
+    var continuity = [
+      {
+        id: 'c_barista',
+        name: 'Nhân viên pha chế',
+        role: 'Nhân vật',
+        active: true,
+        description: 'young Vietnamese barista in a crisp dark-olive canvas apron over a white cotton t-shirt with a calm friendly expression'
+      },
+      {
+        id: 'c_coffee',
+        name: 'Ly cà phê sữa đá',
+        role: 'Món chính',
+        active: true,
+        description: 'clear faceted glass of iced Vietnamese milk coffee with swirling dark espresso crema over crystal ice cubes and condensed milk layer'
+      },
+      {
+        id: 'c_cafe',
+        name: 'Quầy pha chế',
+        role: 'Bối cảnh',
+        active: true,
+        description: 'minimalist warm wooden neighborhood coffee counter bathed in gentle morning window light'
+      }
+    ];
+    var brief = {
+      title: 'Cà phê sáng tỉnh táo',
+      product: 'Cà phê sữa đá pha phin đậm vị',
+      audience: 'Dân văn phòng và freelancer làm việc buổi sáng',
+      totalLength: 30,
+      tone: 'nhanh gọn',
+      cta: 'Ghé quầy làm ngay ly cà phê sáng tỉnh táo nhé!',
+      mustInclude: formatPriceSummary(settings.priceList),
+      mustAvoid: 'cà phê loãng, quá ngọt, phục vụ chậm'
+    };
+    return {
+      settings: settings,
+      project: {
+        id: uid('proj'),
+        brief: brief,
+        continuity: continuity,
+        scenes: generateScenesFromBrief(brief, continuity, settings)
+      }
+    };
+  }
+
+  function createInitialState() {
+    var settings = getDefaultSettings();
+    var defaultProj = createDefaultBanhGioProject(settings);
+    return {
+      version: 1,
+      settings: settings,
+      activeProjectId: defaultProj.id,
+      projects: [defaultProj]
+    };
+  }
+
+  function parseImportedState(jsonString) {
+    var parsed;
+    try {
+      parsed = JSON.parse(jsonString);
+    } catch (e) {
+      return { ok: false, error: 'Tệp JSON không hợp lệ (lỗi cú pháp).' };
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      return { ok: false, error: 'Cấu trúc tệp JSON không đúng định dạng.' };
+    }
+    if (!parsed.settings || !Array.isArray(parsed.projects) || parsed.projects.length === 0) {
+      return { ok: false, error: 'Thiếu dữ liệu cài đặt hoặc danh sách kịch bản trong tệp JSON.' };
+    }
+    var validProjects = parsed.projects.filter(function (p) {
+      return p && p.id && p.brief && Array.isArray(p.scenes);
+    });
+    if (validProjects.length === 0) {
+      return { ok: false, error: 'Không tìm thấy kịch bản hợp lệ trong tệp JSON.' };
+    }
+    var activeId = validProjects.some(function (p) { return p.id === parsed.activeProjectId; })
+      ? parsed.activeProjectId
+      : validProjects[0].id;
+    return {
+      ok: true,
+      state: {
+        version: 1,
+        settings: {
+          shopName: String(parsed.settings.shopName || 'Bánh Giò Bà Thủy'),
+          priceList: Array.isArray(parsed.settings.priceList) ? parsed.settings.priceList : []
+        },
+        activeProjectId: activeId,
+        projects: validProjects
+      }
+    };
+  }
+
+  function slugifyFilename(name) {
+    return (name || 'kich-ban-video')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/gi, 'd')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'kich-ban-video';
+  }
+
+  root.ScriptDeskEngine = {
+    FLOW_SUFFIX: FLOW_SUFFIX,
+    MAX_CLIP_SECONDS: MAX_CLIP_SECONDS,
+    MAX_CAPTION_WORDS: MAX_CAPTION_WORDS,
+    STORAGE_KEY: STORAGE_KEY,
+    SHOT_TYPES: SHOT_TYPES,
+    CAMERA_MOVES: CAMERA_MOVES,
+    TONE_PROFILES: TONE_PROFILES,
+    uid: uid,
+    clone: clone,
+    getDefaultSettings: getDefaultSettings,
+    getDefaultContinuity: getDefaultContinuity,
+    formatPriceSummary: formatPriceSummary,
+    countVietnameseWords: countVietnameseWords,
+    clampCaptionWords: clampCaptionWords,
+    computeClipPlan: computeClipPlan,
+    formatSec: formatSec,
+    formatTrimNote: formatTrimNote,
+    getActiveContinuity: getActiveContinuity,
+    composeFlowPrompt: composeFlowPrompt,
+    generateScenesFromBrief: generateScenesFromBrief,
+    parseMustAvoid: parseMustAvoid,
+    extractPriceMentions: extractPriceMentions,
+    detectPhoneOrAddress: detectPhoneOrAddress,
+    validateScript: validateScript,
+    formatOneLineReport: formatOneLineReport,
+    buildAllPromptsExport: buildAllPromptsExport,
+    buildPlainTextExport: buildPlainTextExport,
+    createDefaultBanhGioProject: createDefaultBanhGioProject,
+    createCoffeeClientPreset: createCoffeeClientPreset,
+    createInitialState: createInitialState,
+    parseImportedState: parseImportedState,
+    slugifyFilename: slugifyFilename
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+/* === PURE_ENGINE_END === */
+
+/* === UI_CONTROLLER === */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+
+  var E = window.ScriptDeskEngine;
+  var state = loadState();
+  var activeRailTab = 'brief';
+  var toastTimer = null;
+  var pendingConfirm = null; // 'delete-project' | 'reset-demo' | null
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(E.STORAGE_KEY);
+      if (raw) {
+        var res = E.parseImportedState(raw);
+        if (res.ok) return res.state;
+      }
+    } catch (e) {
+      // Ignore storage access restrictions
+    }
+    return E.createInitialState();
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(E.STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore quota errors
+    }
+  }
+
+  function getActiveProject() {
+    var found = state.projects.find(function (p) { return p.id === state.activeProjectId; });
+    if (!found) {
+      found = state.projects[0];
+      state.activeProjectId = found.id;
+    }
+    return found;
+  }
+
+  function showToast(message) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('is-visible');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove('is-visible');
+    }, 2600);
+  }
+
+  function copyToClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast(successMsg); },
+        function () { fallbackCopy(text, successMsg); }
+      );
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(successMsg);
+    } catch (e) {
+      showToast('Không thể chép tự động, vui lòng chép thủ công.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    var blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function setRailTab(tabName) {
+    activeRailTab = tabName;
+    var tabs = ['brief', 'continuity', 'settings'];
+    tabs.forEach(function (name) {
+      var btn = document.getElementById('tab-' + name);
+      var panel = document.getElementById('panel-' + name);
+      var isSelected = name === tabName;
+      if (btn) btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      if (panel) panel.hidden = !isSelected;
+    });
+    updateTopNavCurrent(tabName);
+  }
+
+  function updateTopNavCurrent(key) {
+    document.querySelectorAll('.topnav button').forEach(function (btn) {
+      if (btn.getAttribute('data-nav') === key) {
+        btn.setAttribute('aria-current', 'page');
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function scrollToElement(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function highlightScene(sceneIndex) {
+    var el = document.getElementById('scene-card-' + sceneIndex);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('is-highlighted');
+    setTimeout(function () {
+      el.classList.remove('is-highlighted');
+    }, 1800);
+  }
+
+  /* ---- Renderers ---- */
+
+  function renderAll() {
+    saveState();
+    var project = getActiveProject();
+    var validation = E.validateScript(project, state.settings);
+    renderProjectBar(project, validation);
+    renderBriefForm(project);
+    renderContinuityList(project);
+    renderSettingsPanel();
+    renderTimeline(project, validation);
+    renderSceneList(project);
+    renderQaAndExport(project, validation);
+  }
+
+  function renderLightweightValidation() {
+    saveState();
+    var project = getActiveProject();
+    var validation = E.validateScript(project, state.settings);
+    renderProjectBar(project, validation);
+    renderTimeline(project, validation);
+    renderQaAndExport(project, validation);
+  }
+
+  function renderProjectBar(project, validation) {
+    var select = document.getElementById('project-select');
+    select.innerHTML = state.projects.map(function (p) {
+      var title = (p.brief && p.brief.title ? p.brief.title.trim() : '') || 'Kịch bản chưa đặt tên';
+      return '<option value="' + escapeHtml(p.id) + '"' + (p.id === project.id ? ' selected' : '') + '>' + escapeHtml(title) + '</option>';
+    }).join('');
+
+    var meta = document.getElementById('project-meta-strip');
+    meta.innerHTML =
+      '<span>' + escapeHtml(state.settings.shopName || 'Chưa đặt tên quán') + '</span>' +
+      '<span class="meta-sep" aria-hidden="true">·</span>' +
+      '<span class="tabular">' + validation.sceneCount + ' cảnh</span>' +
+      '<span class="meta-sep" aria-hidden="true">·</span>' +
+      '<span class="tabular">' + validation.actualLength + 's / ' + validation.targetLength + 's</span>' +
+      '<span class="meta-sep" aria-hidden="true">·</span>' +
+      '<span class="status-inline ' + (validation.passed ? 'is-pass' : 'is-fail') + '">' + validation.statusLabel + '</span>';
+  }
+
+  function renderBriefForm(project) {
+    var b = project.brief;
+    setValueIfUnfocused('brief-title', b.title || '');
+    setValueIfUnfocused('brief-product', b.product || '');
+    setValueIfUnfocused('brief-audience', b.audience || '');
+    setValueIfUnfocused('brief-cta', b.cta || '');
+    setValueIfUnfocused('brief-must-include', b.mustInclude || '');
+    setValueIfUnfocused('brief-must-avoid', b.mustAvoid || '');
+
+    document.querySelectorAll('#length-group button').forEach(function (btn) {
+      var val = Number(btn.getAttribute('data-length'));
+      btn.setAttribute('aria-pressed', val === Number(b.totalLength) ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('#tone-group button').forEach(function (btn) {
+      var val = btn.getAttribute('data-tone');
+      btn.setAttribute('aria-pressed', val === b.tone ? 'true' : 'false');
+    });
+  }
+
+  function setValueIfUnfocused(id, value) {
+    var el = document.getElementById(id);
+    if (el && document.activeElement !== el) {
+      el.value = value;
+    }
+  }
+
+  function renderContinuityList(project) {
+    var container = document.getElementById('continuity-list');
+    var list = project.continuity || [];
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-state"><p>Chưa có mô tả nhất quán nào.</p><button type="button" class="btn btn-soft btn-sm" data-action="add-continuity-inline">+ Thêm mô tả đầu tiên</button></div>';
+      return;
+    }
+
+    container.innerHTML = list.map(function (item, idx) {
+      var roles = ['Nhân vật', 'Món chính', 'Món kèm', 'Đạo cụ', 'Bối cảnh', 'Ánh sáng'];
+      var roleOpts = roles.map(function (r) {
+        return '<option value="' + escapeHtml(r) + '"' + (item.role === r ? ' selected' : '') + '>' + escapeHtml(r) + '</option>';
+      }).join('');
+      return (
+        '<div class="continuity-item" data-cont-id="' + escapeHtml(item.id) + '">' +
+          '<div class="continuity-head">' +
+            '<label class="check-toggle">' +
+              '<input type="checkbox" data-cont-field="active"' + (item.active !== false ? ' checked' : '') + ' aria-label="Áp mục nhất quán ' + escapeHtml(item.name || ('mục ' + (idx + 1))) + ' vào mọi cảnh" />' +
+              '<span>Áp vào mọi cảnh</span>' +
+            '</label>' +
+            '<button type="button" class="btn btn-danger btn-icon" data-cont-delete="' + escapeHtml(item.id) + '" aria-label="Xóa mục nhất quán ' + escapeHtml(item.name || ('mục ' + (idx + 1))) + '">Xóa</button>' +
+          '</div>' +
+          '<div class="continuity-fields">' +
+            '<div class="continuity-row">' +
+              '<input type="text" data-cont-field="name" value="' + escapeHtml(item.name || '') + '" placeholder="Tên mục (vd: Bà Thủy)" aria-label="Tên mục nhất quán ' + (idx + 1) + '" />' +
+              '<select data-cont-field="role" aria-label="Loại mục nhất quán ' + (idx + 1) + '">' + roleOpts + '</select>' +
+            '</div>' +
+            '<textarea data-cont-field="description" rows="2" placeholder="Mô tả tiếng Anh lặp nguyên văn trong mọi cảnh..." aria-label="Mô tả tiếng Anh cố định cho ' + escapeHtml(item.name || ('mục ' + (idx + 1))) + '">' + escapeHtml(item.description || '') + '</textarea>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderSettingsPanel() {
+    setValueIfUnfocused('settings-shop-name', state.settings.shopName || '');
+    var listEl = document.getElementById('settings-price-list');
+    var prices = state.settings.priceList || [];
+    if (prices.length === 0) {
+      listEl.innerHTML = '<p class="hint-text">Chưa có món nào trong bảng giá. Nhấn "+ Thêm món" để tạo.</p>';
+    } else {
+      listEl.innerHTML = prices.map(function (p, idx) {
+        return (
+          '<div class="price-row" data-price-id="' + escapeHtml(p.id) + '">' +
+            '<input type="text" data-price-field="item" value="' + escapeHtml(p.item || '') + '" placeholder="Tên món" aria-label="Tên món thứ ' + (idx + 1) + '" />' +
+            '<input type="text" class="tabular" data-price-field="priceText" value="' + escapeHtml(p.priceText || '') + '" placeholder="17.000đ/cái" aria-label="Giá của ' + escapeHtml(p.item || ('món ' + (idx + 1))) + '" />' +
+            '<button type="button" class="btn btn-danger btn-icon" data-price-delete="' + escapeHtml(p.id) + '" aria-label="Xóa món ' + escapeHtml(p.item || ('món ' + (idx + 1))) + '">Xóa</button>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    var confirmSlot = document.getElementById('settings-confirm-slot');
+    if (pendingConfirm === 'delete-project') {
+      confirmSlot.innerHTML =
+        '<div class="inline-confirm">' +
+          '<span>Xác nhận xóa kịch bản này?</span>' +
+          '<button type="button" id="confirm-yes-btn" class="btn btn-danger btn-sm">Xóa ngay</button>' +
+          '<button type="button" id="confirm-no-btn" class="btn btn-sm">Hủy</button>' +
+        '</div>';
+    } else if (pendingConfirm === 'reset-demo') {
+      confirmSlot.innerHTML =
+        '<div class="inline-confirm">' +
+          '<span>Khôi phục dữ liệu mẫu Bánh Giò Bà Thủy?</span>' +
+          '<button type="button" id="confirm-yes-btn" class="btn btn-danger btn-sm">Khôi phục</button>' +
+          '<button type="button" id="confirm-no-btn" class="btn btn-sm">Hủy</button>' +
+        '</div>';
+    } else {
+      confirmSlot.innerHTML = '';
+    }
+  }
+
+  function renderTimeline(project, validation) {
+    var summary = document.getElementById('timeline-summary');
+    var trimSummary = document.getElementById('timeline-trim-summary');
+    var track = document.getElementById('timeline-track');
+    var scenes = project.scenes || [];
+
+    summary.textContent = 'Tổng: ' + validation.actualLength + 's / ' + validation.targetLength + 's (' + scenes.length + ' clip Flow 8s)';
+    var trimmedCount = scenes.filter(function (sc) {
+      var d = Number(sc.duration) || 0;
+      return d > 0 && d < E.MAX_CLIP_SECONDS;
+    }).length;
+    trimSummary.textContent = trimmedCount > 0
+      ? trimmedCount + ' clip cần cắt gọn từ bản 8s'
+      : 'Tất cả clip dùng trọn 8s';
+
+    if (scenes.length === 0) {
+      track.innerHTML = '<span class="hint-text">Chưa có cảnh trên dòng thời gian.</span>';
+      return;
+    }
+
+    var cursor = 0;
+    track.innerHTML = scenes.map(function (sc, idx) {
+      var d = Number(sc.duration) || 0;
+      var cls = 'timeline-seg';
+      if (d <= 0 || d > E.MAX_CLIP_SECONDS) cls += ' is-invalid';
+      else if (d < E.MAX_CLIP_SECONDS) cls += ' is-trimmed';
+      var flexWeight = Math.max(1, Math.min(8, d));
+      var sub = d === 8 ? 'Trọn 8s' : (d < 8 && d > 0 ? 'Cắt còn ' + d + 's' : 'Lỗi ' + d + 's');
+      var html =
+        '<button type="button" class="' + cls + '" style="flex:' + flexWeight + ' 1 0;" data-jump-scene="' + idx + '" aria-label="Đi tới cảnh ' + (idx + 1) + ', ' + d + ' giây">' +
+          '<span class="timeline-seg-top tabular">C' + (idx + 1) + ' · ' + d + 's</span>' +
+          '<span class="timeline-seg-sub tabular">' + E.formatSec(cursor) + ' · ' + sub + '</span>' +
+        '</button>';
+      cursor += d;
+      return html;
+    }).join('');
+  }
+
+  function renderSceneList(project) {
+    var container = document.getElementById('scene-list');
+    var scenes = project.scenes || [];
+
+    if (scenes.length === 0) {
+      container.innerHTML =
+        '<div class="empty-state">' +
+          '<p>Kịch bản chưa có cảnh nào. Nhấn chia cảnh tự động từ Brief hoặc thêm cảnh thủ công.</p>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="empty-auto-split-btn">Chia cảnh tự động ngay</button>' +
+        '</div>';
+      return;
+    }
+
+    var cursor = 0;
+    container.innerHTML = scenes.map(function (sc, idx) {
+      var d = Number(sc.duration) || 0;
+      var startStr = E.formatSec(cursor);
+      var endStr = E.formatSec(cursor + d);
+      cursor += d;
+
+      var wc = E.countVietnameseWords(sc.caption);
+      var trimText = E.formatTrimNote(d, sc.trimMode);
+      var trimCls = 'scene-trim-text tabular';
+      if (d <= 0 || d > E.MAX_CLIP_SECONDS) trimCls += ' is-over';
+      else if (d < E.MAX_CLIP_SECONDS) trimCls += ' has-trim';
+
+      var shotOptions = E.SHOT_TYPES.map(function (st) {
+        return '<option value="' + escapeHtml(st.vi) + '"' + (sc.shotType === st.vi ? ' selected' : '') + '>' + escapeHtml(st.vi) + '</option>';
+      }).join('');
+      if (E.SHOT_TYPES.every(function (st) { return st.vi !== sc.shotType; }) && sc.shotType) {
+        shotOptions = '<option value="' + escapeHtml(sc.shotType) + '" selected>' + escapeHtml(sc.shotType) + '</option>' + shotOptions;
+      }
+
+      var camOptions = E.CAMERA_MOVES.map(function (cm) {
+        return '<option value="' + escapeHtml(cm.vi) + '"' + (sc.cameraMove === cm.vi ? ' selected' : '') + '>' + escapeHtml(cm.vi) + '</option>';
+      }).join('');
+      if (E.CAMERA_MOVES.every(function (cm) { return cm.vi !== sc.cameraMove; }) && sc.cameraMove) {
+        camOptions = '<option value="' + escapeHtml(sc.cameraMove) + '" selected>' + escapeHtml(sc.cameraMove) + '</option>' + camOptions;
+      }
+
+      var trimModes = [
+        { val: 'end', label: 'Cắt phần cuối' },
+        { val: 'start', label: 'Cắt phần đầu' },
+        { val: 'middle', label: 'Lấy đoạn giữa' }
+      ].map(function (tm) {
+        return '<option value="' + tm.val + '"' + ((sc.trimMode || 'end') === tm.val ? ' selected' : '') + '>' + tm.label + '</option>';
+      }).join('');
+
+      return (
+        '<article class="scene-item" id="scene-card-' + idx + '" data-scene-id="' + escapeHtml(sc.id) + '" data-scene-idx="' + idx + '">' +
+          '<div class="scene-header">' +
+            '<div class="scene-title-wrap">' +
+              '<h3 class="scene-num tabular">Cảnh ' + (idx + 1) + ' · ' + startStr + '–' + endStr + '</h3>' +
+              '<span class="' + trimCls + '" data-trim-label="' + idx + '">' + escapeHtml(trimText) + '</span>' +
+            '</div>' +
+            '<div class="scene-toolbar">' +
+              '<button type="button" class="btn btn-icon" data-scene-action="up" data-idx="' + idx + '"' + (idx === 0 ? ' disabled' : '') + ' aria-label="Chuyển cảnh ' + (idx + 1) + ' lên trên">Lên</button>' +
+              '<button type="button" class="btn btn-icon" data-scene-action="down" data-idx="' + idx + '"' + (idx === scenes.length - 1 ? ' disabled' : '') + ' aria-label="Chuyển cảnh ' + (idx + 1) + ' xuống dưới">Xuống</button>' +
+              '<button type="button" class="btn btn-icon" data-scene-action="duplicate" data-idx="' + idx + '" aria-label="Nhân bản cảnh ' + (idx + 1) + '">Nhân bản</button>' +
+              '<button type="button" class="btn btn-danger btn-icon" data-scene-action="delete" data-idx="' + idx + '" aria-label="Xóa cảnh ' + (idx + 1) + '">Xóa</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="scene-grid-top">' +
+            '<div class="field" style="margin-bottom:0;">' +
+              '<label for="sc-dur-' + idx + '">Giây (≤8)</label>' +
+              '<input type="number" id="sc-dur-' + idx + '" class="tabular" min="1" max="8" step="1" data-scene-field="duration" value="' + escapeHtml(d) + '" />' +
+            '</div>' +
+            '<div class="field" style="margin-bottom:0;">' +
+              '<label for="sc-trim-' + idx + '">Vị trí cắt 8s</label>' +
+              '<select id="sc-trim-' + idx + '" data-scene-field="trimMode">' + trimModes + '</select>' +
+            '</div>' +
+            '<div class="field" style="margin-bottom:0;">' +
+              '<label for="sc-shot-' + idx + '">Cỡ cảnh</label>' +
+              '<select id="sc-shot-' + idx + '" data-scene-field="shotType">' + shotOptions + '</select>' +
+            '</div>' +
+            '<div class="field" style="margin-bottom:0;">' +
+              '<label for="sc-cam-' + idx + '">Chuyển động máy</label>' +
+              '<select id="sc-cam-' + idx + '" data-scene-field="cameraMove">' + camOptions + '</select>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="scene-grid-mid">' +
+            '<div class="field" style="margin-bottom:0;">' +
+              '<label for="sc-visual-' + idx + '">Hình ảnh trên màn hình</label>' +
+              '<textarea id="sc-visual-' + idx + '" rows="2" data-scene-field="visual" placeholder="Mô tả những gì diễn ra trong khung hình...">' + escapeHtml(sc.visual || '') + '</textarea>' +
+            '</div>' +
+            '<div class="field" style="margin-bottom:0;">' +
+              '<label for="sc-vo-' + idx + '">Lời thoại / Voice-over (VO)</label>' +
+              '<textarea id="sc-vo-' + idx + '" rows="2" data-scene-field="vo" placeholder="Câu đọc lời bình của cảnh này...">' + escapeHtml(sc.vo || '') + '</textarea>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label for="sc-cap-' + idx + '">' +
+              '<span>Chữ trên màn hình (tiếng Việt, tối đa 12 từ)</span>' +
+              '<span class="label-meta tabular' + (wc > E.MAX_CAPTION_WORDS ? ' is-over' : '') + '" data-wc-label="' + idx + '">' + wc + ' / 12 từ' + (wc > E.MAX_CAPTION_WORDS ? ' · Quá giới hạn' : '') + '</span>' +
+            '</label>' +
+            '<input type="text" id="sc-cap-' + idx + '" data-scene-field="caption" value="' + escapeHtml(sc.caption || '') + '" placeholder="Chữ hiển thị ngắn gọn tối đa 12 từ..." />' +
+          '</div>' +
+
+          '<div class="field prompt-box">' +
+            '<div class="field-label">' +
+              '<label for="sc-prompt-' + idx + '" style="margin-bottom:0;">Prompt tiếng Anh cho Google Flow</label>' +
+              '<div class="prompt-header-actions">' +
+                '<button type="button" class="inline-link-btn" data-scene-action="fix-prompt" data-idx="' + idx + '">Áp nhất quán &amp; đuôi chuẩn</button>' +
+                '<button type="button" class="btn btn-soft btn-sm" data-scene-action="copy-prompt" data-idx="' + idx + '">Chép prompt cảnh ' + (idx + 1) + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<textarea id="sc-prompt-' + idx + '" rows="3" data-scene-field="flowPrompt">' + escapeHtml(sc.flowPrompt || '') + '</textarea>' +
+          '</div>' +
+
+          '<div class="start-frame-row">' +
+            '<label class="check-toggle">' +
+              '<input type="checkbox" data-scene-field="useStartFrame"' + (sc.useStartFrame ? ' checked' : '') + ' />' +
+              '<span>Cần ảnh Start Frame</span>' +
+            '</label>' +
+            '<input type="text" data-scene-field="startFrameNote" value="' + escapeHtml(sc.startFrameNote || '') + '" placeholder="Ghi chú ảnh tham chiếu cần đính kèm ở khung đầu (nếu có)..." aria-label="Ghi chú Start Frame cho cảnh ' + (idx + 1) + '" />' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+  }
+
+  function renderQaAndExport(project, validation) {
+    var banner = document.getElementById('qa-verdict-banner');
+    banner.className = 'qa-verdict ' + (validation.passed ? 'is-pass' : 'is-fail');
+    var failedChecks = validation.checks.filter(function (c) { return !c.passed; });
+    banner.innerHTML =
+      '<div>' +
+        '<div class="qa-verdict-label">Kết quả kiểm duyệt: ' + validation.statusLabel + '</div>' +
+        '<div class="qa-verdict-sub">' + (validation.passed
+          ? 'Tất cả 6 tiêu chí đều đạt. Kịch bản sẵn sàng sao chép sang Google Flow.'
+          : 'Còn ' + failedChecks.length + ' nhóm tiêu chí chưa đạt. Xem lý do cụ thể bên dưới để chỉnh sửa.') + '</div>' +
+      '</div>' +
+      '<div class="tabular" style="font-size:13px;font-weight:600;color:var(--ink-secondary);">' +
+        (validation.checks.length - failedChecks.length) + ' / ' + validation.checks.length + ' tiêu chí đạt' +
+      '</div>';
+
+    var list = document.getElementById('qa-checklist');
+    list.innerHTML = validation.checks.map(function (chk) {
+      var reasonsHtml = '';
+      if (!chk.passed && chk.reasons.length > 0) {
+        reasonsHtml = '<ul class="qa-reasons">' + chk.reasons.map(function (r) {
+          var jumpBtn = typeof r.sceneIndex === 'number'
+            ? '<button type="button" class="qa-jump" data-jump-scene="' + r.sceneIndex + '">Đi tới cảnh ' + (r.sceneIndex + 1) + '</button>'
+            : '';
+          return '<li>' + escapeHtml(r.text) + jumpBtn + '</li>';
+        }).join('') + '</ul>';
+      }
+      return (
+        '<li class="qa-row">' +
+          '<span class="qa-state ' + (chk.passed ? 'is-pass' : 'is-fail') + '">' + (chk.passed ? 'ĐẠT' : 'CHƯA ĐẠT') + '</span>' +
+          '<div>' +
+            '<div class="qa-rule-title">' + escapeHtml(chk.title) + '</div>' +
+            reasonsHtml +
+          '</div>' +
+        '</li>'
+      );
+    }).join('');
+
+    var reportEl = document.getElementById('one-line-report');
+    reportEl.textContent = E.formatOneLineReport(project, validation);
+  }
+
+  /* ---- Event Wiring ---- */
+
+  // Top navigation
+  document.querySelector('.topnav').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-nav]');
+    if (!btn) return;
+    var nav = btn.getAttribute('data-nav');
+    updateTopNavCurrent(nav);
+    if (nav === 'brief' || nav === 'continuity' || nav === 'settings') {
+      setRailTab(nav);
+      scrollToElement('planning-rail');
+    } else if (nav === 'scenes') {
+      scrollToElement('section-scenes');
+    } else if (nav === 'qa') {
+      scrollToElement('section-qa');
+    }
+  });
+
+  // Rail tabs
+  document.querySelector('.rail-tabs').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-rail-tab]');
+    if (!btn) return;
+    setRailTab(btn.getAttribute('data-rail-tab'));
+  });
+
+  // Project switcher
+  document.getElementById('project-select').addEventListener('change', function (ev) {
+    state.activeProjectId = ev.target.value;
+    pendingConfirm = null;
+    renderAll();
+  });
+
+  document.getElementById('new-project-btn').addEventListener('click', function () {
+    var current = getActiveProject();
+    var count = state.projects.length + 1;
+    var brief = {
+      title: 'Kịch bản mới #' + count,
+      product: state.settings.shopName || 'Sản phẩm mới',
+      audience: 'Khách hàng mục tiêu',
+      totalLength: 30,
+      tone: 'ấm cúng',
+      cta: 'Ghé quán trải nghiệm ngay hôm nay nhé!',
+      mustInclude: E.formatPriceSummary(state.settings.priceList),
+      mustAvoid: ''
+    };
+    var cont = E.clone(current.continuity || E.getDefaultContinuity());
+    var proj = {
+      id: E.uid('proj'),
+      brief: brief,
+      continuity: cont,
+      scenes: E.generateScenesFromBrief(brief, cont, state.settings)
+    };
+    state.projects.push(proj);
+    state.activeProjectId = proj.id;
+    setRailTab('brief');
+    renderAll();
+    showToast('Đã tạo kịch bản mới.');
+  });
+
+  document.getElementById('duplicate-project-btn').addEventListener('click', function () {
+    var current = getActiveProject();
+    var copy = E.clone(current);
+    copy.id = E.uid('proj');
+    copy.brief.title = (copy.brief.title || 'Kịch bản') + ' (Bản sao)';
+    copy.scenes = copy.scenes.map(function (sc) {
+      sc.id = E.uid('sc');
+      return sc;
+    });
+    state.projects.push(copy);
+    state.activeProjectId = copy.id;
+    renderAll();
+    showToast('Đã nhân bản kịch bản.');
+  });
+
+  // JSON Export & Import
+  document.getElementById('export-json-btn').addEventListener('click', function () {
+    var filename = E.slugifyFilename(state.settings.shopName || 'kich-ban') + '-du-lieu.json';
+    downloadFile(filename, JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
+    showToast('Đã xuất dữ liệu JSON.');
+  });
+
+  document.getElementById('import-json-btn').addEventListener('click', function () {
+    document.getElementById('import-json-input').click();
+  });
+
+  document.getElementById('import-json-input').addEventListener('change', function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var res = E.parseImportedState(String(reader.result || ''));
+      if (!res.ok) {
+        showToast(res.error);
+      } else {
+        state = res.state;
+        pendingConfirm = null;
+        renderAll();
+        showToast('Đã nhập dữ liệu JSON thành công.');
+      }
+      ev.target.value = '';
+    };
+    reader.onerror = function () {
+      showToast('Không đọc được tệp JSON.');
+      ev.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  // Brief inputs
+  function bindBriefField(id, field) {
+    document.getElementById(id).addEventListener('input', function (ev) {
+      var proj = getActiveProject();
+      proj.brief[field] = ev.target.value;
+      renderLightweightValidation();
+    });
+  }
+  bindBriefField('brief-title', 'title');
+  bindBriefField('brief-product', 'product');
+  bindBriefField('brief-audience', 'audience');
+  bindBriefField('brief-cta', 'cta');
+  bindBriefField('brief-must-include', 'mustInclude');
+  bindBriefField('brief-must-avoid', 'mustAvoid');
+
+  document.getElementById('length-group').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-length]');
+    if (!btn) return;
+    var proj = getActiveProject();
+    proj.brief.totalLength = Number(btn.getAttribute('data-length'));
+    renderBriefForm(proj);
+    renderLightweightValidation();
+  });
+
+  document.getElementById('tone-group').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('button[data-tone]');
+    if (!btn) return;
+    var proj = getActiveProject();
+    proj.brief.tone = btn.getAttribute('data-tone');
+    renderBriefForm(proj);
+    saveState();
+  });
+
+  document.getElementById('insert-price-facts-btn').addEventListener('click', function () {
+    var proj = getActiveProject();
+    var summary = E.formatPriceSummary(state.settings.priceList);
+    proj.brief.mustInclude = summary;
+    document.getElementById('brief-must-include').value = summary;
+    renderLightweightValidation();
+    showToast('Đã chèn bảng giá hiện tại vào mục thông tin bắt buộc.');
+  });
+
+  function runAutoSplit() {
+    var proj = getActiveProject();
+    proj.scenes = E.generateScenesFromBrief(proj.brief, proj.continuity, state.settings);
+    renderAll();
+    showToast('Đã chia ' + proj.scenes.length + ' cảnh (' + proj.brief.totalLength + 's) theo Brief.');
+  }
+
+  document.getElementById('auto-split-btn').addEventListener('click', runAutoSplit);
+
+  // Continuity events
+  function addContinuityEntry() {
+    var proj = getActiveProject();
+    proj.continuity.push({
+      id: E.uid('c'),
+      name: 'Mục nhất quán mới',
+      role: 'Đạo cụ',
+      active: true,
+      description: ''
+    });
+    renderContinuityList(proj);
+    renderLightweightValidation();
+  }
+
+  document.getElementById('add-continuity-btn').addEventListener('click', addContinuityEntry);
+
+  document.getElementById('continuity-list').addEventListener('click', function (ev) {
+    var delBtn = ev.target.closest('button[data-cont-delete]');
+    if (delBtn) {
+      var id = delBtn.getAttribute('data-cont-delete');
+      var proj = getActiveProject();
+      proj.continuity = proj.continuity.filter(function (c) { return c.id !== id; });
+      proj.scenes.forEach(function (sc) {
+        sc.flowPrompt = E.composeFlowPrompt(sc.flowPrompt, proj.continuity);
+      });
+      renderAll();
+      showToast('Đã xóa mục nhất quán và cập nhật lại prompt.');
+      return;
+    }
+    var addInline = ev.target.closest('button[data-action="add-continuity-inline"]');
+    if (addInline) {
+      addContinuityEntry();
+    }
+  });
+
+  function handleContinuityEdit(ev) {
+    var itemEl = ev.target.closest('.continuity-item[data-cont-id]');
+    if (!itemEl) return;
+    var id = itemEl.getAttribute('data-cont-id');
+    var field = ev.target.getAttribute('data-cont-field');
+    if (!field) return;
+    var proj = getActiveProject();
+    var entry = proj.continuity.find(function (c) { return c.id === id; });
+    if (!entry) return;
+
+    if (field === 'active') {
+      entry.active = ev.target.checked;
+    } else {
+      entry[field] = ev.target.value;
+    }
+
+    // Live sync active continuity word-for-word into all scene prompts
+    if (field === 'active' || field === 'description') {
+      proj.scenes.forEach(function (sc, idx) {
+        sc.flowPrompt = E.composeFlowPrompt(sc.flowPrompt, proj.continuity);
+        var ta = document.getElementById('sc-prompt-' + idx);
+        if (ta && document.activeElement !== ta) {
+          ta.value = sc.flowPrompt;
+        }
+      });
+    }
+    renderLightweightValidation();
+  }
+
+  document.getElementById('continuity-list').addEventListener('input', handleContinuityEdit);
+  document.getElementById('continuity-list').addEventListener('change', handleContinuityEdit);
+
+  document.getElementById('sync-continuity-btn').addEventListener('click', function () {
+    var proj = getActiveProject();
+    proj.scenes.forEach(function (sc) {
+      sc.flowPrompt = E.composeFlowPrompt(sc.flowPrompt, proj.continuity);
+    });
+    renderAll();
+    showToast('Đã lặp nguyên văn bảng nhất quán vào tất cả prompt Flow.');
+  });
+
+  // Settings events
+  document.getElementById('settings-shop-name').addEventListener('input', function (ev) {
+    state.settings.shopName = ev.target.value;
+    renderLightweightValidation();
+  });
+
+  document.getElementById('add-price-item-btn').addEventListener('click', function () {
+    state.settings.priceList.push({ id: E.uid('p'), item: '', priceText: '' });
+    renderSettingsPanel();
+    renderLightweightValidation();
+  });
+
+  document.getElementById('settings-price-list').addEventListener('input', function (ev) {
+    var row = ev.target.closest('.price-row[data-price-id]');
+    if (!row) return;
+    var id = row.getAttribute('data-price-id');
+    var field = ev.target.getAttribute('data-price-field');
+    var item = state.settings.priceList.find(function (p) { return p.id === id; });
+    if (!item || !field) return;
+    item[field] = ev.target.value;
+    renderLightweightValidation();
+  });
+
+  document.getElementById('settings-price-list').addEventListener('click', function (ev) {
+    var delBtn = ev.target.closest('button[data-price-delete]');
+    if (!delBtn) return;
+    var id = delBtn.getAttribute('data-price-delete');
+    state.settings.priceList = state.settings.priceList.filter(function (p) { return p.id !== id; });
+    renderSettingsPanel();
+    renderLightweightValidation();
+    showToast('Đã xóa món khỏi bảng giá.');
+  });
+
+  document.getElementById('preset-banhgio-btn').addEventListener('click', function () {
+    state.settings = E.getDefaultSettings();
+    var proj = E.createDefaultBanhGioProject(state.settings);
+    proj.id = E.uid('proj');
+    state.projects.push(proj);
+    state.activeProjectId = proj.id;
+    renderAll();
+    showToast('Đã nạp hồ sơ Bánh Giò Bà Thủy.');
+  });
+
+  document.getElementById('preset-other-client-btn').addEventListener('click', function () {
+    var preset = E.createCoffeeClientPreset();
+    state.settings = preset.settings;
+    state.projects.push(preset.project);
+    state.activeProjectId = preset.project.id;
+    renderAll();
+    showToast('Đã chuyển sang mẫu khách hàng Tiệm Cà Phê Phố Nhỏ.');
+  });
+
+  document.getElementById('delete-project-btn').addEventListener('click', function () {
+    if (state.projects.length <= 1) {
+      showToast('Cần giữ lại ít nhất 1 kịch bản.');
+      return;
+    }
+    pendingConfirm = 'delete-project';
+    renderSettingsPanel();
+  });
+
+  document.getElementById('reset-demo-btn').addEventListener('click', function () {
+    pendingConfirm = 'reset-demo';
+    renderSettingsPanel();
+  });
+
+  document.getElementById('settings-confirm-slot').addEventListener('click', function (ev) {
+    if (ev.target.id === 'confirm-no-btn') {
+      pendingConfirm = null;
+      renderSettingsPanel();
+      return;
+    }
+    if (ev.target.id === 'confirm-yes-btn') {
+      if (pendingConfirm === 'delete-project') {
+        var curId = state.activeProjectId;
+        state.projects = state.projects.filter(function (p) { return p.id !== curId; });
+        state.activeProjectId = state.projects[0].id;
+        pendingConfirm = null;
+        renderAll();
+        showToast('Đã xóa kịch bản.');
+      } else if (pendingConfirm === 'reset-demo') {
+        state = E.createInitialState();
+        pendingConfirm = null;
+        renderAll();
+        showToast('Đã khôi phục mẫu gốc Bánh Giò Bà Thủy.');
+      }
+    }
+  });
+
+  // Storyboard actions
+  document.getElementById('add-scene-btn').addEventListener('click', function () {
+    var proj = getActiveProject();
+    var remaining = Math.max(1, Math.min(8, Number(proj.brief.totalLength) - proj.scenes.reduce(function (s, x) { return s + (Number(x.duration) || 0); }, 0)));
+    var dur = remaining > 0 ? remaining : 6;
+    proj.scenes.push({
+      id: E.uid('sc'),
+      duration: dur,
+      trimMode: 'end',
+      shotType: E.SHOT_TYPES[1].vi,
+      cameraMove: E.CAMERA_MOVES[0].vi,
+      visual: '',
+      caption: '',
+      vo: '',
+      flowPrompt: E.composeFlowPrompt('Tight close-up shot, slow smooth push-in camera movement, natural warm daylight', proj.continuity),
+      useStartFrame: false,
+      startFrameNote: ''
+    });
+    renderAll();
+    highlightScene(proj.scenes.length - 1);
+    showToast('Đã thêm cảnh mới.');
+  });
+
+  document.getElementById('sync-all-prompts-btn').addEventListener('click', function () {
+    var proj = getActiveProject();
+    proj.scenes.forEach(function (sc) {
+      sc.flowPrompt = E.composeFlowPrompt(sc.flowPrompt, proj.continuity);
+    });
+    renderAll();
+    showToast('Đã chuẩn hóa bảng nhất quán và đuôi 9:16 cho mọi cảnh.');
+  });
+
+  // Scene list edits & button actions
+  document.getElementById('scene-list').addEventListener('click', function (ev) {
+    if (ev.target.id === 'empty-auto-split-btn') {
+      runAutoSplit();
+      return;
+    }
+    var btn = ev.target.closest('button[data-scene-action]');
+    if (!btn) return;
+    var action = btn.getAttribute('data-scene-action');
+    var idx = Number(btn.getAttribute('data-idx'));
+    var proj = getActiveProject();
+    if (!proj.scenes[idx]) return;
+
+    if (action === 'up' && idx > 0) {
+      var tmpUp = proj.scenes[idx - 1];
+      proj.scenes[idx - 1] = proj.scenes[idx];
+      proj.scenes[idx] = tmpUp;
+      renderAll();
+      highlightScene(idx - 1);
+    } else if (action === 'down' && idx < proj.scenes.length - 1) {
+      var tmpDn = proj.scenes[idx + 1];
+      proj.scenes[idx + 1] = proj.scenes[idx];
+      proj.scenes[idx] = tmpDn;
+      renderAll();
+      highlightScene(idx + 1);
+    } else if (action === 'duplicate') {
+      var dup = E.clone(proj.scenes[idx]);
+      dup.id = E.uid('sc');
+      proj.scenes.splice(idx + 1, 0, dup);
+      renderAll();
+      highlightScene(idx + 1);
+      showToast('Đã nhân bản cảnh ' + (idx + 1) + '.');
+    } else if (action === 'delete') {
+      proj.scenes.splice(idx, 1);
+      renderAll();
+      showToast('Đã xóa cảnh ' + (idx + 1) + '.');
+    } else if (action === 'fix-prompt') {
+      proj.scenes[idx].flowPrompt = E.composeFlowPrompt(proj.scenes[idx].flowPrompt, proj.continuity);
+      renderAll();
+      showToast('Đã chuẩn hóa prompt cảnh ' + (idx + 1) + '.');
+    } else if (action === 'copy-prompt') {
+      var sc = proj.scenes[idx];
+      var payload = sc.flowPrompt.trim();
+      if (sc.useStartFrame && sc.startFrameNote && sc.startFrameNote.trim()) {
+        payload = '[Start Frame: ' + sc.startFrameNote.trim() + ']\n' + payload;
+      }
+      copyToClipboard(payload, 'Đã chép prompt cảnh ' + (idx + 1) + '.');
+    }
+  });
+
+  function handleSceneFieldUpdate(ev) {
+    var card = ev.target.closest('.scene-item[data-scene-idx]');
+    if (!card) return;
+    var idx = Number(card.getAttribute('data-scene-idx'));
+    var field = ev.target.getAttribute('data-scene-field');
+    if (!field) return;
+    var proj = getActiveProject();
+    var sc = proj.scenes[idx];
+    if (!sc) return;
+
+    if (field === 'duration') {
+      sc.duration = ev.target.value === '' ? 0 : Number(ev.target.value);
+      updateSceneInlineHints(proj);
+      renderLightweightValidation();
+    } else if (field === 'trimMode') {
+      sc.trimMode = ev.target.value;
+      updateSceneInlineHints(proj);
+      renderLightweightValidation();
+    } else if (field === 'useStartFrame') {
+      sc.useStartFrame = ev.target.checked;
+      renderLightweightValidation();
+    } else if (field === 'caption') {
+      sc.caption = ev.target.value;
+      var wc = E.countVietnameseWords(sc.caption);
+      var wcLabel = card.querySelector('[data-wc-label="' + idx + '"]');
+      if (wcLabel) {
+        wcLabel.textContent = wc + ' / 12 từ' + (wc > E.MAX_CAPTION_WORDS ? ' · Quá giới hạn' : '');
+        wcLabel.className = 'label-meta tabular' + (wc > E.MAX_CAPTION_WORDS ? ' is-over' : '');
+      }
+      renderLightweightValidation();
+    } else {
+      sc[field] = ev.target.value;
+      renderLightweightValidation();
+    }
+  }
+
+  function updateSceneInlineHints(proj) {
+    var cursor = 0;
+    proj.scenes.forEach(function (sc, idx) {
+      var card = document.getElementById('scene-card-' + idx);
+      var d = Number(sc.duration) || 0;
+      if (card) {
+        var h3 = card.querySelector('.scene-num');
+        if (h3) {
+          h3.textContent = 'Cảnh ' + (idx + 1) + ' · ' + E.formatSec(cursor) + '–' + E.formatSec(cursor + d);
+        }
+        var trimEl = card.querySelector('[data-trim-label="' + idx + '"]');
+        if (trimEl) {
+          trimEl.textContent = E.formatTrimNote(d, sc.trimMode);
+          var cls = 'scene-trim-text tabular';
+          if (d <= 0 || d > E.MAX_CLIP_SECONDS) cls += ' is-over';
+          else if (d < E.MAX_CLIP_SECONDS) cls += ' has-trim';
+          trimEl.className = cls;
+        }
+      }
+      cursor += d;
+    });
+  }
+
+  document.getElementById('scene-list').addEventListener('input', handleSceneFieldUpdate);
+  document.getElementById('scene-list').addEventListener('change', handleSceneFieldUpdate);
+
+  // Jump-to-scene from timeline or QA checklist, and mobile jump bar
+  document.addEventListener('click', function (ev) {
+    var jump = ev.target.closest('[data-jump-scene]');
+    if (jump) {
+      highlightScene(Number(jump.getAttribute('data-jump-scene')));
+      return;
+    }
+    var mobJump = ev.target.closest('[data-mobile-jump]');
+    if (mobJump) {
+      scrollToElement(mobJump.getAttribute('data-mobile-jump'));
+    }
+  });
+
+  // Export & Report actions
+  function handleDownloadTxt() {
+    var proj = getActiveProject();
+    var validation = E.validateScript(proj, state.settings);
+    var txt = E.buildPlainTextExport(proj, state.settings, validation);
+    var filename = E.slugifyFilename(proj.brief.title || state.settings.shopName) + '-kich-ban.txt';
+    downloadFile(filename, txt, 'text/plain;charset=utf-8');
+    showToast('Đã tải xuống ' + filename + '.');
+  }
+
+  document.getElementById('topbar-download-btn').addEventListener('click', handleDownloadTxt);
+  document.getElementById('download-txt-btn').addEventListener('click', handleDownloadTxt);
+
+  document.getElementById('copy-report-btn').addEventListener('click', function () {
+    var proj = getActiveProject();
+    var validation = E.validateScript(proj, state.settings);
+    copyToClipboard(E.formatOneLineReport(proj, validation), 'Đã chép báo cáo 1 dòng.');
+  });
+
+  document.getElementById('copy-all-prompts-btn').addEventListener('click', function () {
+    var proj = getActiveProject();
+    var validation = E.validateScript(proj, state.settings);
+    copyToClipboard(E.buildAllPromptsExport(proj, state.settings, validation), 'Đã chép tất cả prompt Google Flow.');
+  });
+
+  document.getElementById('copy-shotlist-btn').addEventListener('click', function () {
+    var proj = getActiveProject();
+    var validation = E.validateScript(proj, state.settings);
+    copyToClipboard(E.buildPlainTextExport(proj, state.settings, validation), 'Đã chép toàn bộ bảng phân cảnh dạng văn bản.');
+  });
+
+  // Initial mount
+  renderAll();
+})();
+  </script>
+</body>
+</html>
